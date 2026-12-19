@@ -1,31 +1,18 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1.00in,headheight=15pt]{geometry}
+\usepackage[margin=1.00in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,graphicx}
-\usepackage{microtype,fancyhdr}
+\usepackage{microtype}
 \usepackage[colorlinks=true]{hyperref}
-\definecolor{ink}{HTML}{172D43}
-\definecolor{teal}{HTML}{00655F}
-\definecolor{light}{HTML}{EDF6F4}
-\definecolor{slate}{HTML}{465C6A}
-\hypersetup{linkcolor=teal,urlcolor=teal,citecolor=teal,
+\definecolor{linkblue}{RGB}{20,60,130}
+\hypersetup{linkcolor=linkblue,urlcolor=linkblue,citecolor=linkblue,
 pdftitle={Doubly-Efficient PIR with Linear Storage and n\textasciicircum{}\unichar{949} Server Work},
 pdfauthor={Sunghyeon Jo},
 pdfsubject={Information-theoretic private information retrieval with preprocessing}}
 \usepackage{url}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\sffamily\small\color{slate}Doubly-Efficient PIR with Linear Storage}
-\fancyhead[R]{\sffamily\small\color{teal}Sunghyeon Jo}
-\fancyfoot[L]{\small\sffamily\color{slate}19 December 2026}
-\fancyfoot[R]{\small\sffamily\thepage}
-\renewcommand{\headrulewidth}{.35pt}
-\setlength{\parskip}{.28em}
-\setlength{\parindent}{1em}
+\pagestyle{plain}
 \setlength{\emergencystretch}{2em}
-\setlength{\abovedisplayskip}{8pt}
-\setlength{\belowdisplayskip}{8pt}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -50,27 +37,23 @@ pdfsubject={Information-theoretic private information retrieval with preprocessi
 \newcommand{\eps}{\varepsilon}
 \newcommand{\co}[2]{[#1]\,#2}
 \newcommand{\intr}[1]{\{0,\ldots,#1-1\}}
-\newcommand{\mhead}[1]{\par\noindent{\sffamily\bfseries\color{ink}#1.}\enspace}
+\newcommand{\mhead}[1]{\paragraph{#1.}}
 \newcommand{\paperlink}[2]{\href{#1}{#2}}
-\newcommand{\mainbox}[1]{\par\medskip\noindent\begingroup
- \setlength{\fboxsep}{10pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\medskip}
-\begin{document}
-\thispagestyle{plain}
-\newcommand{\papertitle}{Doubly-Efficient PIR with Linear Storage and $n^\varepsilon$ Server Work}
-\noindent{\sffamily\small\bfseries\color{teal}INFORMATION-THEORETIC PIR\hfill 19 DECEMBER 2026}
-\par\vspace{1.15em}
-{\noindent\sffamily\bfseries\color{ink}\fontsize{22}{26}\selectfont
-\raggedright\hsize=.92\linewidth\boldmath\papertitle\par}
-\medskip
-\noindent{\large\textbf{Sunghyeon Jo} (QED, Georgia Tech)}
-\hfill\href{https://orcid.org/0009-0006-1059-3112}{\small\sffamily ORCID 0009-0006-1059-3112}
-\par\bigskip
 
-\noindent\textbf{Abstract.}
-We resolve the open question of Henzinger and Ragavan by breaking the square-root barrier for doubly-efficient PIR with linear storage. In fact, we obtain $O(n^\varepsilon)$ server work for every constant $\varepsilon > 0$ using a constant number of servers.
-The number of servers can depend on $\varepsilon$. For an arbitrary $n$-bit database, each server stores at most $n$ bits after $O_\varepsilon(n\,\mathrm{polylog}\, n)$ total preprocessing. The protocol uses one round, always recovers the requested bit, and gives perfect information-theoretic privacy against any one server. The client uploads $O_\varepsilon(\log n)$ bits. The servers return the bits they read. Total communication and client time are $O_\varepsilon(n^\varepsilon)$.
+\title{Doubly-Efficient PIR with Linear Storage\\and $n^\varepsilon$ Server Work}
+\author{Sunghyeon Jo\\[0.25em]
+  {\normalsize QED, Georgia Tech}\\
+  {\normalsize\href{https://orcid.org/0009-0006-1059-3112}{\texttt{orcid.org/0009-0006-1059-3112}}}}
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve the open question of Henzinger and Ragavan by breaking the square-root barrier for doubly-efficient PIR with linear storage. In fact, we obtain $O(n^\varepsilon)$ server work for every constant $\varepsilon > 0$ using a constant number of servers. The number of servers can depend on $\varepsilon$. For an arbitrary $n$-bit database, each server stores at most $n$ bits after $O_\varepsilon(n\,\mathrm{polylog}\, n)$ total preprocessing. The protocol uses one round, always recovers the requested bit, and gives perfect information-theoretic privacy against any one server. The client uploads $O_\varepsilon(\log n)$ bits. The servers return the bits they read. Total communication and client time are $O_\varepsilon(n^\varepsilon)$.
 
 For every sufficiently large fixed server count $s$, the work exponent is below $0.91568/\sqrt{\log_2 s}$. Already $3{,}557$ servers suffice for an exponent below $0.499928$. We approximate Hasse derivatives by sparse sums of translations. A high-rate code forces the expensive terms to cancel exactly. A Lean~4 formalization proves the bit-probe and communication bounds with $2^{O(1/\varepsilon^2)}$ servers. The algorithms, time bounds and sharper constants are proved on paper.
+\end{abstract}
 
 \section{Introduction}\label{sec:results}
 We resolve the open question of Henzinger and Ragavan~\cite{finite,modular} by constructing information-theoretic PIR with a constant number of servers, linear storage, and $O(n^\eps)$ server work for every constant $\eps>0$. The key is the storage bound. Ragavan~\cite{rag} and Zyskind~\cite{zys} already achieve arbitrarily small positive work exponents with polynomial storage. Here the total stored length is at most $s n$, with $s$ fixed before $n$ is chosen.
