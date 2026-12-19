@@ -1,0 +1,156 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Verification input SHA256 c7a8d8585148a8e3fabc47c50032de51d6e915e34be8b10a0cd9c0fcc260d52f
+checking Truncation
+checking Cyclic
+checking TwoFactors
+checking Line
+checking Retrieval
+checking Parameters
+checking Volume
+checking Instance
+checking Exponent
+checking Rate
+checking Encoding
+checking Protocol
+checking Stages
+checking StageLimits
+checking WeightRank
+checking WeightTails
+checking Carries
+checking DigitSum
+checking FrobeniusCurve
+checking CurveMoments
+checking Subfield
+checking SparseMoments
+checking Intersection
+checking Adapted
+checking JointStages
+checking EvalMatrix
+checking SmallRows
+checking SingleCode
+checking SingleWeights
+checking SingleDecode
+checking SingleVolume
+checking GridRule
+checking SingleProtocol
+checking BitModel
+checking BitLayout
+checking BitTheorem
+checking MultiRows
+checking MultiCode
+checking MultiWeights
+checking MultiDecode
+checking MultiCost
+checking MultiMass
+checking MultiVolume
+checking MultiProtocol
+checking MultiBit
+checking Audit
+'DEPIR.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Cycle.recovered_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Cycle.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Cycle.two_factor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Cycle.information_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Example14.error_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Example14.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Example14.private_queries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Example14.size_probes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Example14.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Stage.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Stage.capped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Stage.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Stage.common_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Binary.weight_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Binary.tail_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Binary.cyclic_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Binary.monomial_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Binary.moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Binary.sparse_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Binary.sparse_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Single.forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Single.payload' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Single.coeff_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Single.probe_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Single.protocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Single.bit_protocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Single.arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.GridRule.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Multi.forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Multi.payload' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Multi.coeff_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Multi.volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Multi.probe_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Multi.protocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Multi.bit_protocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DEPIR.Multi.arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Consequences
+checking AllLengths
+checking ExampleWitness
+checking Sharding
+checking Unranking
+checking Downset
+checking FilterWitness
+checking Determinant
+checking MinorBound
+checking Epsilon
+Checked 240 named source theorems and lemmas. Axioms used: Classical.choice, Quot.sound, propext.
+Theorems.txt matched.
+All 56 modules compiled with -DwarningAsError=true.
+replaying Epsilon
+replaying MinorBound
+replaying Determinant
+replaying FilterWitness
+replaying Downset
+replaying Unranking
+replaying Sharding
+replaying ExampleWitness
+replaying AllLengths
+replaying Consequences
+replaying Audit
+replaying MultiBit
+replaying MultiProtocol
+replaying MultiVolume
+replaying MultiMass
+replaying MultiCost
+replaying MultiDecode
+replaying MultiWeights
+replaying MultiCode
+replaying MultiRows
+replaying BitTheorem
+replaying BitLayout
+replaying BitModel
+replaying SingleProtocol
+replaying GridRule
+replaying SingleVolume
+replaying SingleDecode
+replaying SingleWeights
+replaying SingleCode
+replaying SmallRows
+replaying EvalMatrix
+replaying JointStages
+replaying Adapted
+replaying Intersection
+replaying SparseMoments
+replaying Subfield
+replaying CurveMoments
+replaying FrobeniusCurve
+replaying DigitSum
+replaying Carries
+replaying WeightTails
+replaying WeightRank
+replaying StageLimits
+replaying Stages
+replaying Protocol
+replaying Encoding
+replaying Rate
+replaying Exponent
+replaying Instance
+replaying Volume
+replaying Parameters
+replaying Retrieval
+replaying Line
+replaying TwoFactors
+replaying Cyclic
+replaying Truncation
+Kernel replay covered exactly 56 modules.
+Verification inputs unchanged.

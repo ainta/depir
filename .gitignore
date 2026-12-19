@@ -1,0 +1,15 @@
+literature/
+scratch/
+results/
+.lake/
+*.olean
+__pycache__/
+*.pyc
+*.o
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store

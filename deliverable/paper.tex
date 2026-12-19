@@ -1,0 +1,1566 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.00in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,graphicx}
+\usepackage{microtype,fancyhdr}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{172D43}
+\definecolor{teal}{HTML}{00655F}
+\definecolor{light}{HTML}{EDF6F4}
+\definecolor{slate}{HTML}{465C6A}
+\hypersetup{linkcolor=teal,urlcolor=teal,citecolor=teal,
+pdftitle={Doubly-Efficient PIR with Linear Storage and n\textasciicircum{}\unichar{949} Server Work},
+pdfauthor={Sunghyeon Jo},
+pdfsubject={Information-theoretic private information retrieval with preprocessing}}
+\usepackage{url}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}Doubly-Efficient PIR with Linear Storage}
+\fancyhead[R]{\sffamily\small\color{teal}Sunghyeon Jo}
+\fancyfoot[L]{\small\sffamily\color{slate}19 December 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{.28em}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\I}{\mathcal I}
+\newcommand{\J}{\mathcal J}
+\newcommand{\E}{\mathbb E}
+\newcommand{\tgt}{\boldsymbol{\iota}}
+\newcommand{\pp}{\operatorname{poly}}
+\newcommand{\pl}{\operatorname{polylog}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\co}[2]{[#1]\,#2}
+\newcommand{\intr}[1]{\{0,\ldots,#1-1\}}
+\newcommand{\mhead}[1]{\par\noindent{\sffamily\bfseries\color{ink}#1.}\enspace}
+\newcommand{\paperlink}[2]{\href{#1}{#2}}
+\newcommand{\mainbox}[1]{\par\medskip\noindent\begingroup
+ \setlength{\fboxsep}{10pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\medskip}
+\begin{document}
+\thispagestyle{plain}
+\newcommand{\papertitle}{Doubly-Efficient PIR with Linear Storage and $n^\varepsilon$ Server Work}
+\noindent{\sffamily\small\bfseries\color{teal}INFORMATION-THEORETIC PIR\hfill 19 DECEMBER 2026}
+\par\vspace{1.15em}
+{\noindent\sffamily\bfseries\color{ink}\fontsize{22}{26}\selectfont
+\raggedright\hsize=.92\linewidth\boldmath\papertitle\par}
+\medskip
+\noindent{\large\textbf{Sunghyeon Jo} (QED, Georgia Tech)}
+\hfill\href{https://orcid.org/0009-0006-1059-3112}{\small\sffamily ORCID 0009-0006-1059-3112}
+\par\bigskip
+
+\noindent\textbf{Abstract.}
+We resolve the open question of Henzinger and Ragavan by breaking the square-root barrier for doubly-efficient PIR with linear storage. In fact, we obtain $O(n^\varepsilon)$ server work for every constant $\varepsilon > 0$ using a constant number of servers.
+The number of servers can depend on $\varepsilon$. For an arbitrary $n$-bit database, each server stores at most $n$ bits after $O_\varepsilon(n\,\mathrm{polylog}\, n)$ total preprocessing. The protocol uses one round, always recovers the requested bit, and gives perfect information-theoretic privacy against any one server. The client uploads $O_\varepsilon(\log n)$ bits. The servers return the bits they read. Total communication and client time are $O_\varepsilon(n^\varepsilon)$.
+
+For every sufficiently large fixed server count $s$, the work exponent is below $0.91568/\sqrt{\log_2 s}$. Already $3{,}557$ servers suffice for an exponent below $0.499928$. We approximate Hasse derivatives by sparse sums of translations. A high-rate code forces the expensive terms to cancel exactly. A Lean~4 formalization proves the bit-probe and communication bounds with $2^{O(1/\varepsilon^2)}$ servers. The algorithms, time bounds and sharper constants are proved on paper.
+
+\section{Introduction}\label{sec:results}
+We resolve the open question of Henzinger and Ragavan~\cite{finite,modular} by constructing information-theoretic PIR with a constant number of servers, linear storage, and $O(n^\eps)$ server work for every constant $\eps>0$. The key is the storage bound. Ragavan~\cite{rag} and Zyskind~\cite{zys} already achieve arbitrarily small positive work exponents with polynomial storage. Here the total stored length is at most $s n$, with $s$ fixed before $n$ is chosen.
+
+\begin{theorem}[Linear storage]\label{thm:main}
+For every $\eps>0$ there is a fixed $s=s(\eps)$ such that, for every $n\ge1$, one-round PIR on $n$ bits has perfect correctness and perfect privacy against any one server, at most $n$ stored bits per server, $O_\eps(n\pl n)$ total preprocessing, $O_\eps(\log n)$ total upload, and $O_\eps(n^\eps)$ total server time, client time and communication. Each server sends the bits read at nonadaptive addresses.
+
+More quantitatively, for every sufficiently large fixed $s$ the total online costs are at most $n^{\rho_s+o(1)}$ for some $\rho_s<0.91568/\sqrt{\log_2 s}$, with $O_s(n\pl n)$ preprocessing and $O_s(\log n)$ upload.
+\end{theorem}
+
+\noindent\small\textit{AI disclosure.} OpenAI Codex generated much of the mathematics, text, Lean formalization and verification code under the author's direction. Section~\ref{sec:testing} describes the checks and their scope.\normalsize
+\newpage
+\subsection{Model and quantitative results}
+In private information retrieval (PIR) the client wants one bit of an arbitrary database and starts without database-dependent state. The servers may store different encodings and do not communicate. Preprocessing is deterministic. For a fixed database, each individual server must see identically distributed queries for every pair of indices. Its addresses and reply are deterministic functions of the query, public parameters and stored data, so its full view has the same property. The client must recover the bit for every random tape. The client may learn additional information from the replies.
+
+We count total time on a word RAM with $O(\log(2n))$-bit words, including address generation, and communication in bits. The storage bound counts the retained database encoding in bits, including padding. Public algorithms may depend on fixed parameters. They compute any auxiliary tables within the time bounds. All persistent database-dependent state counts toward storage. We discard the original input after encoding and charge for temporary computations in the time bounds. All main protocols use independent fair random bits. All logarithms are binary except $\ln$. In asymptotic costs we take logarithms to be at least one.
+
+\begin{theorem}[Numerical examples]\label{thm:num}
+The following fixed server counts suffice with the same read-only guarantees. The exponents are strict upper bounds, including any polynomial factors in $\log n$ for sufficiently large $n$.
+\begin{center}
+\normalfont\begin{tabular}{rrrl}
+\toprule
+Servers & Field size & Exponent below & Proof\\
+\midrule
+$1{,}024$ & $2^{10}$ & $0.517238$ & Additive, Section~\ref{sec:additive}\\
+$3{,}557$ & $2^{12}$ & $0.499928$ & Determinants, Appendix~\ref{sec:minors}\\
+$3{,}579$ & $2^{12}$ & $0.499987$ & Projective, Section~\ref{sec:projective}\\
+$3{,}600$ & $2^{12}$ & $0.498049$ & Projective, Section~\ref{sec:projective}\\
+$3{,}900$ & $2^{12}$ & $0.472318$ & Projective, Section~\ref{sec:projective}\\
+$4{,}000$ & $2^{12}$ & $0.464483$ & Projective, Section~\ref{sec:projective}\\
+$4{,}096$ & $2^{12}$ & $0.455433$ & Determinants, Appendix~\ref{sec:minors}\\
+$4{,}096$ & $2^{12}$ & $0.457272$ & Projective, Section~\ref{sec:projective}\\
+$16{,}384$ & $2^{14}$ & $0.452502$ & Additive, Section~\ref{sec:additive}\\
+$32{,}768$ & $2^{15}$ & $0.411833$ & Projective, Section~\ref{sec:projective}\\
+$262{,}144$ & $2^{18}$ & $0.380661$ & Projective, Section~\ref{sec:projective}\\
+\midrule
+$16{,}384$ & $2^{14}$ & $0.4999$ & Multiplicative, Lean block proof\\
+$16{,}384$ & $2^{14}$ & $0.499472$ & Multiplicative, Section~\ref{sec:finite}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\mhead{Short replies}
+A second version replaces raw downloads by local arithmetic. For this version the communication bound includes both directions. The logarithmic upload guarantee of Theorem~\ref{thm:main} applies to the raw version.
+
+\begin{theorem}[Optional compression]\label{thm:comm}
+For every $\eps>0$ a constant number of servers suffices for at most $n$ stored bits per server, $O_\eps(n\pl n)$ preprocessing, $O_\eps(n^\eps)$ total online server time and
+$2^{O_\eps((\log\log n)^2)}$ total communication and client time. Correctness is exact and privacy holds against any one server. Servers perform arithmetic on the probed data. This conversion doubles the additive examples' server counts while preserving their strict work exponents. For example, $8{,}192$ servers suffice for work $O(n^{0.455433})$.
+\end{theorem}
+
+\newpage
+\subsection{Related work}\label{sec:related}
+Beimel, Ishai and Malkin~\cite{bim} initiated the study of PIR with preprocessing. We follow the line-interpolation approach of Ghoshal et al.~\cite{glm} and Henzinger and Ragavan~\cite{finite}. Henzinger and Ragavan's EUROCRYPT paper asks whether a constant number of servers can achieve $n^{1+o(1)}$ storage and $n^{1/2-\Omega(1)}$ work~\cite[\S7, p.~26]{finite}. Their modular-forms paper repeats the question in \S2.4, pp.~14--15~\cite{modular}.
+
+\begin{table}[htbp]
+\centering
+\caption{Information-theoretic PIR bounds. Space is per server. Work is online server time on an arbitrary database except where marked. Counts are fixed as $n$ grows. In the privacy column $p/t$ means $p$ servers with privacy against any $t$. We suppress constant factors depending on fixed parameters.}
+\label{tab:related}
+\smallskip
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.29}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lclll@{}}
+\toprule
+Result & Privacy & Storage & Work & Communication\\
+\midrule
+HR, EUROCRYPT~\cite{finite} & $2/1$ & $n^{1+o(1)}$ & $n^{h+o(1)}$ & $n^{h+o(1)}$\\
+HR, Dec.~19~\cite{modular} & $s/1$ & $n+1$ & $n^{r_s+o(1)}$ & $n^{r_s+o(1)}$\\
+Zhang et al.~\cite{hamming} & $2/1$ & $R n$, $R>2$ & $n^{h-o(1)}$ probes & see text\\
+\midrule
+Ragavan~\cite[Thm.~9.1]{rag} & $2/1$ & $n^{2^{O(D^3)}}$ & $n^\eps$ & $Q_3$\\
+Zyskind~\cite[Thm.~1.1]{zys} & $p/(p-1)$ & $n^{O_{p,\eps}(1)}$ & $n^\eps$ & $Q_2$\\
+Zyskind~\cite[Thm.~1.2]{zys} & $2/1$ & $n^{2^{O(D^2)}}$ & $n^\eps$ & $Q_2$\\
+\midrule
+Zyskind~\cite{zysorig} & $p/(p-1)$ & replica & $n^{1+\eps}$ & $Q_2$\\
+Li~\cite[Thm.~1.3]{li} & $p/(p-1)$, $p\ge3$ & replica & $n^{1+o(1)}$ & $Q_2$\\
+Liu~\cite[Thm.~2]{liu} & $p/(p-1)$ & replica & --- & $\log n$ up, $n^\eps$ down\\
+Wang~\cite{wang} & \multicolumn{4}{l}{Superpolynomial table cost for Boolean designs of width $w$, in $w$}\\
+\midrule
+\textbf{This work}, raw & $s(\eps)/1$ & $\le n$ & $n^\eps$ & $\log n$ up, $n^\eps$ down\\
+\textbf{This work}, paired & $2s(\eps)/1$ & $\le n$ & $n^\eps$ & $Q_2$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\raggedright
+Here $h=H_2(1/4)\simeq0.811278$ for binary entropy $H_2$, $D=\log(2/\eps)$ for $0<\eps\le1$, and $Q_j=2^{O((\log\log n)^j)}$. A dash indicates that the cited result gives no fast full-database time guarantee used in this comparison. The polynomial storage entries are upper bounds.
+\endgroup
+\end{table}
+
+\mhead{The square-root question}
+We compared the abstract, performance tables and \S2.4 of the 122-page November~9 and December~19 versions of~\cite{modular}. The question and the bounds relevant here are unchanged. Table~1 (p.~2) gives exponents $r_s$ rounded up to $0.8113,0.7327,0.7025,0.6535,0.6078$ at $s=2,3,4,5,10$, respectively, and $r_s=1/2+(0.255+o(1))/\log_2 s$ as $s$ grows. Theorem~8.6 (p.~32) still bounds the Fourier sparsity of cone-delta functions. Our decoder works with derivatives on a line and does not require a sparse cone-delta function.
+
+\mhead{Constant-factor storage}
+For fixed overhead $R>2$, Zhang et al.~\cite{hamming} give a two-server scheme whose per-server probe count on $N$ records has logarithm
+\[
+ h\log N-c_R\sqrt{\log N}-\tfrac12\log\log N+O_R(1),\qquad c_R>0.
+\]
+They also treat arbitrary bit lengths. The saving is superpolylogarithmic and subpolynomial, so the leading exponent remains $h$. We compare this probe bound separately from a bound on the client's time.
+
+\mhead{Polynomial storage}
+Ragavan~\cite[Thm.~9.1]{rag} obtains two-server time $O_\eps(n^\eps)$ and $Q_3$ communication and client time. His ordinary two-server PIR has $Q_2$ communication. Zyskind's later preprint~\cite[Thm.~1.1]{zys} attains $Q_2$ communication and client time with $O_{p,\eps}(n^\eps)$ online time even with $p-1$ colluding servers. The sharper $n^{2^{O(D^2)}}$ storage bound in version~2 is for the separate two-server construction~\cite[Thm.~1.2]{zys}. Our result combines linear storage with arbitrarily small positive work exponents. It uses many servers and protects against one server in the main theorem.
+
+\mhead{Short queries, answers and unit inputs}
+In ordinary PIR the servers can simply hold the input. Zyskind~\cite[Thm.~1.1]{zysorig} gives $O_{p,\eps}(n^\eps)$ time on a unit vector and $O_{p,\eps}(n^{1+\eps})$ for an arbitrary database, and separately $n^{1+o(1)}$ full-database time for two servers. For $p\ge3$, Li~\cite[Thm.~1.3]{li} gives one protocol with $n^{o(1)}$ time on a unit vector and $n^{1+o(1)}$ time on arbitrary inputs. Liu~\cite[Thm.~2]{liu} obtains logarithmic queries and $O_{p,\eps}(n^\eps)$ replies with full-threshold privacy. Wang's lower bound~\cite[Thm.~1]{wang} concerns the table cost of Boolean designs in Ragavan's framework. Its parameter is the width of the design. It implies no general lower bound here on stored bits.
+
+\subsection{How the construction works}
+The central issue is how to evaluate derivatives without storing a table for every derivative. Write the database in a space of polynomials and store only their evaluations. A random line hides the evaluation point. The client reconstructs the restriction to this line from enough Taylor coefficients at its other points. Each Taylor coefficient is a sum of products of local derivative operators.
+
+A local derivative need not have a sparse translation formula on the entire space. We write it as a sparse sum plus a low-rank error. A basis in which most vectors lie in the kernel of the error lets us restrict attention to product words with few exceptional letters. We keep almost the full dimension while forcing products with too many errors to vanish. The decoder counts errors with a formal variable. It discards high powers before summing the remaining coefficients. Keeping the same set of addresses and discarding the variable too early can produce incorrect answers.
+
+\mhead{Routes through the paper}
+For the shortest proof of the qualitative result, read Sections~\ref{sec:bits}, \ref{sec:rank} and \ref{sec:bitslean}, with the finite subfield argument in Section~\ref{sec:otherchecks}. Sections~\ref{sec:grid}--\ref{sec:encode} give a separate elementary construction below one half. Section~\ref{sec:curves} proves the $1/\sqrt{\log s}$ order. Section~\ref{sec:additive} and Appendix~\ref{sec:minors} give finite bounds. Appendix~\ref{sec:constant} proves the explicit asymptotic constant. Section~\ref{sec:compress} develops short replies. Section~\ref{sec:testing} specifies the formal results and their limits.
+
+
+\section{A line through a powered grid}\label{sec:grid}
+Let $q$ be a prime power, let $N\ge2$ divide $q-1$, and put $E=(q-1)/N$.
+Let $H=\langle g\rangle$ be the subgroup of $\F_q^\times$ of order $N$.
+The map $x\mapsto x^E$ from $\F_q^\times$ onto $H$ is surjective. We will store
+\[
+   (f(y))_{y\in H^m},\qquad
+   f(X)=\sum_{\boldsymbol k\in\I} c_{\boldsymbol k}\prod_{i=1}^m X_i^{\lambda(k_i)},
+   \qquad \I\subseteq\intr{N}^m .
+\]
+Here $\lambda(k)$ is a nonnegative integer with $\lambda(k)\equiv k\bmod N$. We may alter these exponents freely within their residue classes without changing a single stored value. The two-factor example simply uses $\lambda(k)=k$. Appendix~\ref{sec:large} uses the flexibility to simplify the derivatives. The field and grid parameters are fixed as $m$ grows.
+
+Assign a nonnegative integer $\eta(k)$ to each letter, representing the maximum correction needed at that exponent. For nonnegative integer caps $D,B$ take
+\begin{equation}\label{eq:caps}
+ \I=\left\{\boldsymbol k\in\intr{N}^m:
+      \sum_i\lambda(k_i)\le D,\quad \sum_i\eta(k_i)\le B\right\}.
+\end{equation}
+In Section~\ref{sec:finite} the second sum simply counts exceptional letters. The database supplies arbitrary values at $|\I|$ independent grid points, as proved in Section~\ref{sec:encode}.
+
+\subsection{Queries and the cost of zero coordinates}
+For a target $\tgt\in H^m$ choose $u_i\in\F_q^\times$ with $u_i^E=\iota_i$ by a fixed public rule. Pick a uniform $r\in\F_q^m$. Each of $1\le s_0\le q-1$ participating servers has its own distinct label $t\in\F_q^\times$ and receives
+\[
+                         x(t)=u+t r.
+\]
+Since $t\ne0$, this vector is uniform for every target. The client will reconstruct
+\begin{equation}\label{eq:line}
+ h(T)= f\big((u_1+Tr_1)^E,\ldots,(u_m+Tr_m)^E\big),
+ \qquad \deg h\le E D,\qquad h(0)=f(\tgt).
+\end{equation}
+Each coordinate is an affine polynomial with nonzero constant term. Write $z_t$ for the number of zeros in $x(t)$. Since every $u_i$ is nonzero, $\sum_t z_t\le m$ for \emph{every} mask, including $r=0$.
+
+Fix an integer $P\ge1$ representing the cost of an arbitrary move in one coordinate. Set
+\begin{equation}\label{eq:R}
+ R=\left\lfloor\frac{ED+Pm}{s_0}\right\rfloor,\qquad
+ L_t=\max(0,R+1-P z_t).
+\end{equation}
+For each $t$ we need the coefficients of $h(t+Z)$ through order $L_t-1$. These are Hasse derivatives, so the rule works in small characteristic. An empty list is allowed. The total number of coefficients is at least $s_0(R+1)-Pm>ED$. They determine $h$ uniquely because the polynomials $(T-t)^{L_t}$ for the active labels are pairwise coprime. For example, solve the linear system for the $ED+1$ coefficients with rows $(\binom{k}{j}t^{k-j})_{0\le k\le ED}$ for $0\le j<L_t$, taking entries with $k<j$ to be zero. It is consistent and has full column rank. Our caps are $O(m)$ for fixed parameters, so this costs $\pp(m)$ field operations. This accounting lets a server with many zero coordinates supply fewer derivatives.
+
+\subsection{Local formulas}
+For $k\in\intr{N}$ put $M_j(k)=\binom{E\lambda(k)}{j}$ in the field, using $0$ for $j>E\lambda(k)$. For any function $A$ on $\intr{N}$ use the expansion
+\begin{equation}\label{eq:fourier}
+ A(k)=\sum_{d\in H}\widehat A(d)d^k,\qquad
+ \widehat A(d)=N^{-1}\sum_{k=0}^{N-1}A(k)d^{-k}.
+\end{equation}
+Here $N$ is invertible in $\F_q$, and $(x^E)^{\lambda(k)}=(x^E)^k$ for $x\ne0$. For a coordinate with $x=x_i(t)\ne0$,
+\begin{equation}\label{eq:local}
+ [Z^j](x+Zr_i)^{E\lambda(k)}
+ =r_i^j x^{-j}\sum_{d\in H}\widehat M_j(d)(x^Ed)^k .
+\end{equation}
+The address in this coordinate is $y=x^E d$. For $x=0$ the corresponding expression is $r_i^j {\bf1}_{E\lambda(k)=j}$, with the convention $r_i^0=1$. Expanding the indicator by~\eqref{eq:fourier} uses arbitrary $y\in H$. We allow this full cost at every zero coordinate, even for $j=0$.
+
+At a nonzero coordinate we decompose the multiplier with a formal marker $U$. We require a finite family satisfying
+\begin{equation}\label{eq:marker}
+ M_j(k)=\sum_{b\ge0} A_{j,b}(k),\qquad
+ A_{j,b}(k)=0\quad\text{if } b>\eta(k).
+\end{equation}
+Use $\sum_b U^b A_{j,b}$ in place of $M_j$. For $j>E\max_k\lambda(k)$ we take all parts zero. At zero coordinates use the exact formula with marker degree zero. In the simplest case $b=0$ gives a sparse formula and $b=1$ corrects it on the exceptional letters. The key is that expensive terms have high marker degree and vanish on most letters.
+
+\begin{lemma}[Exact truncation]\label{lem:truncation}
+In the product of the local formulas, one may delete all terms of $U$-degree above $B$ before setting $U=1$. For $f$ satisfying~\eqref{eq:caps}, the resulting coefficients of $Z^j$ are exactly $[Z^j]h(t+Z)$.
+\end{lemma}
+\begin{proof}
+Consider a single monomial indexed by $\boldsymbol k$. If the selected marker degrees $b_i$ sum to more than $B$, some $b_i$ exceeds $\eta(k_i)$, by~\eqref{eq:caps}. Its factor $A_{j_i,b_i}(k_i)$ is zero. This argument is applied before expanding in evaluation addresses. It does not require individual Fourier coefficients of the correction to vanish. By linearity the same deletion works for any combination of the retained monomials.
+\end{proof}
+
+\mhead{Computing a coefficient from actual probes}
+For each $i$ and candidate address $y_i\in H$, form a polynomial $W_{i,y_i}(Z,U)$ whose coefficient of $Z^j$ at $x_i(t)\ne0$ is
+\[
+    r_i^j x_i(t)^{-j}
+    \sum_{b\ge0}U^b\widehat A_{j,b}(y_i/x_i(t)^E).
+\]
+At zero use $r_i^j$ times the Fourier coefficient at $y_i$ of the function $k\mapsto{\bf1}_{E\lambda(k)=j}$. Compute
+\begin{equation}\label{eq:dp}
+ \sum_y f(y)\prod_{i=1}^m W_{i,y_i}(Z,U)
+       \pmod{Z^{L_t},\, U^{B+1}} .
+\end{equation}
+Take the representative with the indicated degree limits, then sum its $U$-coefficients. By the lemma this gives the desired expansion. For $L_t=0$ the server can return an empty reply. Otherwise the product at each address needs at most $L_t(B+1)$ coefficients at any step. Ordinary truncated multiplication therefore costs $\pp(m)$ per probe, including all assignments of local orders and markers. The server only needs the address set determined by $x(t)$, and never receives $r$.
+
+\subsection{Counting and generating the probes}\label{sec:count}
+Assign each $d\in H$ a nonnegative integer cost $w(d)\le P$ with $w(1)=0$. At a nonzero coordinate charge $w(y_i/x_i(t)^E)$, and at a zero coordinate charge $P$ for every $y_i$. In each construction we prove that all nonzero summands of~\eqref{eq:dp} have total address cost at most $K$. The server returns the values at the allowed addresses in a fixed order. For $0<v\le1$, the number of such addresses is at most
+\begin{equation}\label{eq:volume}
+   v^{-K} Z_w(v)^m,\qquad Z_w(v)=\sum_{d\in H} v^{w(d)}.
+\end{equation}
+Indeed, a zero coordinate replaces $Z_w(v)$ in the product by $Nv^P\le Z_w(v)$. Each included address contributes at least $v^K$. One can reserve the cost of all zero coordinates at the start, then list the others by depth-first search with a running cost. Every visited feasible prefix has a feasible completion using the identity move. This gives $\pp(m)$ work per output for fixed $q$, plus $\pp(m)$ overhead. The formula also covers empty replies by handling $L_t=0$ separately.
+
+
+\section{Two coprime factors already suffice}\label{sec:finite}
+Use $\lambda(k)=k$. Take $N=q-1=ab$ with $\gcd(a,b)=1$, $a,b>1$, $E=1$ and $s_0=N$. For integers $0\le i<a$, $0\le j<b$, set
+\[
+     c=\left\lfloor\frac{a+b-N-1}{2}\right\rfloor,\qquad
+     w_{ij}=c+bi+aj .
+\]
+The residues $w_{ij}\bmod N$ are distinct by the Chinese remainder theorem. Write $\ell(k)$ for the unique $w_{ij}$ congruent to $k$. Use
+\begin{equation}\label{eq:two}
+ \B=\{k:\ell(k)\ne k\},\qquad
+ \eta(k)={\bf1}_{k\in\B},\qquad A_{1,0}(k)=\ell(k)\text{ in }\F_q.
+\end{equation}
+Set $A_{1,1}=M_1-A_{1,0}$ and $A_{j,0}=M_j$ for $j\ne1$. All unspecified parts vanish. The distinction between equality of integers and equality in the field is intentional. Outside $\B$, $\ell(k)=k$ as integers. Bounds on $|\B|$ only use integer comparisons.
+
+\begin{lemma}\label{lem:two}
+At a nonzero coordinate the order-one formula for $A_{1,0}$ uses only dilations in the union of the subgroups of orders $a$ and $b$. Under the costs $0$ for the identity, $1$ for other members of this union, and $2$ for all other dilations, one may take
+\[
+        P=2,\qquad K=R+B,\qquad
+        Z_w(v)=(1+(a-1)v)(1+(b-1)v).
+\]
+In addition, at most $R$ coordinates have positive cost. This second restriction improves the finite estimates.
+\end{lemma}
+\begin{proof}
+The index $i$ of the lift is a function of $k\bmod a$ alone, and $j$ is a function of $k\bmod b$ alone. Hence $A_{1,0}$ is a sum of functions of those two residues. A function of $k\bmod a$ has Fourier coefficients only at $d$ satisfying $d^a=1$, by translating $k$ by $a$ in~\eqref{eq:fourier}. The other subgroup follows in the same way. The subgroups intersect just at $1$, giving the stated generating polynomial.
+
+For an ordinary nonzero coordinate of Taylor order $j$, the cost is at most $j$. For $j=0$ the sole dilation is $1$, for $j=1$ we have the two subgroups, and for $j\ge2$ every move is allowed. A correction at order one costs at most one extra unit. By Lemma~\ref{lem:truncation} there are at most $B$ corrections. The zero coordinates cost $2z_t$. Thus for $L_t>0$ the cost is bounded by $2z_t+(L_t-1)+B=R+B$. Each nonzero coordinate of positive cost uses at least one Taylor order, even when it uses a correction. There are thus at most $L_t-1+z_t=R-z_t\le R$ positive-cost positions in all.
+\end{proof}
+
+\mhead{Choosing the monomials}
+Put $\delta=|\B|/N$. For a fixed $\gamma>0$ take
+\begin{equation}\label{eq:db}
+ D=\left\lfloor((N-1)/2+N\gamma)m\right\rfloor,\qquad
+ B=\left\lfloor(\delta+\gamma)m\right\rfloor .
+\end{equation}
+In a uniformly sampled tuple, each exponent has mean $(N-1)/2$ and its exceptional indicator has mean $\delta$. Hoeffding's inequality applied separately and a union bound give
+\begin{equation}\label{eq:rate}
+                  |\I|/N^m\ge 1-2\exp(-\Omega_{N,\gamma}(m)).
+\end{equation}
+Independence is only across coordinates. The two statistics within a coordinate can be correlated. This use of probability counts a deterministic set and introduces no retrieval error.
+
+Let $\rho=(N+3)/(2N)+\gamma$ and $\beta=\delta+\gamma$. Then $R/m\le\rho$ and $B/m\le\beta$. Assign a factor $u$ to a positive-cost position and $v$ to each cost unit, with $0<u,v\le1$. The number of probes at any node is bounded by
+\[
+ \frac{Z(u,v)^m}{u^R v^{R+B}},\qquad
+ Z(u,v)=1+(a+b-2)uv+(a-1)(b-1)uv^2.
+\]
+This follows by the proof of~\eqref{eq:volume}, using $Nuv^2\le Z(u,v)$ at each zero coordinate. The same listing algorithm enforces both limits at once. It follows that the exponent relative to $N^m$ is at most
+\begin{equation}\label{eq:finitealpha}
+ \alpha(u,v)=\frac{\ln Z(u,v)+\rho\ln(1/u)+(\rho+\beta)\ln(1/v)}{\ln N}.
+\end{equation}
+For example, at $q=2^{16}$, only $1+254+256=511$ dilations are needed for the approximate first derivative. Corrections account for the other $65{,}024$ potential moves. Here the two limits let the most numerous probe types use approximately half unchanged coordinates, one quarter of cost one and one quarter of cost two.
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrrl}
+\toprule
+$q$ & $a$ & $b$ & $|\B|$ & $v$ & $\alpha(u,v)$, rounded up\\
+\midrule
+$15{,}731$ & 121 & 130 & $3{,}928$ & $2/125$ & $0.499872507$\\
+$2^{14}$ & 127 & 129 & $4{,}096$ & $2/127$ & $0.499471378$\\
+$38{,}201$ & 191 & 200 & $9{,}544$ & $2/195$ & $0.489579701$\\
+$2^{16}$ & 255 & 257 & $16{,}384$ & $2/255$ & $0.484137220$\\
+$2^{20}$ & 1023 & 1025 & $262{,}144$ & $2/1023$ & $0.462458620$\\
+$2^{30}$ & 32767 & 32769 & $268{,}435{,}456$ & $2/32767$ & $0.433342567$\\
+\bottomrule
+\end{tabular}
+\caption{Inputs to~\eqref{eq:finitealpha}. In all rows $u=1/8$ and $\gamma=10^{-5}$. The script \texttt{check\_bounds.py} verifies strict bounds using rational intervals. The number of physical servers is $q$ by Section~\ref{sec:bits}.}
+\label{tab:cert}
+\end{table}
+
+For completeness, for each $i$ count the $j$ with $w_{ij}<0$ or $w_{ij}\ge N$ by integer division. For a logarithm, first reduce the argument to $[1,2]$ by powers of two. For such an argument $x$ let $z=(x-1)/(x+1)$. The sum $2\sum_{j=0}^{31}z^{2j+1}/(2j+1)$ is a lower bound for $\ln x$, and adding $2z^{65}/(65(1-z^2))$ gives an upper bound. The same rule bounds $\ln2$ itself.
+
+\mhead{Why this beats one half}
+With $q=2^{2b'}$ the two factors $2^{b'}-1$ and $2^{b'}+1$ are coprime. The fraction of exceptional lifts tends to $1/4$, as seen by scaling the two uniform indices to $[0,1]$ and measuring the two triangles where their sum leaves $[1/2,3/2]$. Taking $u=1$ and $v=N^{-1/2}$ in~\eqref{eq:finitealpha} gives an exponent approaching $3/8$ as $b'\to\infty$ and $\gamma\to0$. The two ingredients are a Taylor-order allowance of about $m/2$ and another $m/4$ units for corrections. A unit costs roughly $\tfrac12\log N$ bits of address choice. Appendix~\ref{sec:large} makes the exponent tend to zero by using more factors. We first give a stronger quantitative result by a different argument.
+
+
+\section{Encoding the database}\label{sec:encode}
+\subsection{Interpolation for a selected set of monomials}
+We need $|\I|$ independent evaluation points, fast interpolation, and a fast way to compute the point for a given record number. The restrictions need not respect the natural ordering of exponents. On $H$ we have $y^{\lambda(k)}=y^k$, so interpolation uses the ordinary powers $k$ throughout. The following argument works with arbitrary subsets.
+
+\begin{lemma}\label{lem:interp}
+For fixed field and grid parameters and any explicitly given $\I\subseteq\intr{N}^m$, one can select $|\I|$ grid points at which values may be prescribed independently to a polynomial supported on $\I$. From these values one can compute the entire table in $N^m\pp(m)$ field operations. For~\eqref{eq:caps}, with fixed letter statistics, both the list size and the point at a given ordinal are computable in $\pp(m)$ time without storing the list.
+\end{lemma}
+\begin{proof}
+For each tail $v\in\intr{N}^{m-1}$ write $I_v=\{k:(k,v)\in\I\}$ and $\ell_v=|I_v|$. For $0\le r<N$ form $J_r=\{v:\ell_v>r\}$. Our point list concatenates, in increasing $r$, the lists selected recursively for $J_r$ with first coordinate $g^r$ prepended. Empty sets give empty lists. At dimension zero the nonempty list contains the empty tuple. The count follows from $\sum_r|J_r|=\sum_v\ell_v$.
+
+Write $f=\sum_v f_v(X_1)X_{\rm tail}^v$, with $f_v$ supported on $I_v$. At the start of step $r$ all $f_v$ with $\ell_v\le r$ are known, including the identically zero polynomials. Subtract their contribution at first coordinate $g^r$ from the prescribed values. The residual is supported on $J_r$ in the remaining variables. Recursive interpolation gives $f_v(g^r)$ for every $v\in J_r$. When $\ell_v=r+1$, the accumulated samples at $g^0,\ldots,g^r$ determine $f_v$. Indeed, the matrix with entries $(g^k)^j$ for $0\le j<\ell_v$ and $k\in I_v$ is a square Vandermonde matrix with distinct bases. This completes the induction and proves that \emph{arbitrary} prescribed data can be encoded.
+
+Only in this interpolation argument replace each $\lambda(k)$ by $k$, using equality of the values on $H$. For the subtractions, evaluate the known contribution on the complete tail grid by successive one-dimensional transforms. At most $N$ such computations at dimension $m$ cost $N^m\pp_N(m)$ in total. All fiber solves have size at most $N$. The fiber lists and child sets can be formed by a scan of the current coefficient grid. In particular a bound $T(m)\le N T(m-1)+O_N((m+1)N^m)$ suffices for field operations. Dividing by $N^m$ and summing gives $T(m)=O_N((m+1)^2N^m)$. Once the coefficients are known, zero-pad and apply the full grid transform.
+
+To unrank a point, describe the current admissible tails by a Boolean function $A(d,e)$ of the sums of their $\lambda$ and $\eta$ values. Initially this is the indicator of~\eqref{eq:caps}. The admissibility test for $J_r$ is
+\[
+ A_r(d,e)={\bf1}\left\{\sum_{k=0}^{N-1}A(d+\lambda(k),e+\eta(k))>r\right\}.
+\]
+Write $C_0(0,0)=1$, with all other initial counts zero. For a current length $j>0$,
+\[
+ C_j(d,e)=\sum_{k=0}^{N-1} C_{j-1}(d-\lambda(k),e-\eta(k)),\qquad
+ |J_r|=\sum_{d,e}C_{j-1}(d,e)A_r(d,e).
+\]
+Out-of-range counts are zero. Each predicate is needed only on sums attainable at its current length, so adding a letter always accesses the preceding domain. The current list size is $\sum C_j(d,e)A(d,e)$. Subtract successive sublist sizes from a zero-based ordinal until it is smaller than the next size, append $g^r$ for that sublist and replace $A$ by $A_r$. Empty sublists are skipped. At length zero the residual ordinal is zero. There are $O((m+1)^2)$ statistic pairs per length, and counts have $O(1+m\log N)$ bits. Even rebuilding the predicates along this single branch costs only polynomial time in $m$.
+\end{proof}
+
+\subsection{From a block to every bit length}\label{sec:bits}
+The grid stores $N^m$ field elements per participating server, and carries $(1-o(1))N^m$ independent field symbols. We next make the per-server bound exact. This step uses \emph{one additional physical server} over the $s_0$ distinct labels needed on any one block. In Table~\ref{tab:cert} there are $q-1$ field labels and $q$ physical servers.
+
+\begin{proposition}\label{prop:pack}
+Fix a field, an alphabet of size $N\ge2$ and $s_0$ distinct nonzero labels. Suppose that at dimensions $m$ in an eventual arithmetic progression of positive step, a block stores $N^m$ field symbols at each label and encodes $D_m=(1-o(1))N^m$ payload symbols. Assume the following.
+\begin{itemize}
+\item The table can be computed in $N^m\pp(m)$ time. The capacity and the target vector for a given payload position can be computed in $\pp(m)$ time.
+\item The block protocol is perfectly correct, with one query $u+tr$ at label $t$ for a uniform $r$, using the same target vector $u$ and mask at every label. The server can process any message, and the read cost, raw download and client and server times are at most $\pp(m)N^{\alpha m}$ for a fixed $\alpha>0$.
+\end{itemize}
+Then $s=s_0+1$ physical servers suffice for every $n\ge1$, with at most $n$ stored bits each, $O(n\pl n)$ total preprocessing, $O(\log n)$ total upload and total online costs at most $n^{\alpha+o(1)}$. Mask generation from fair bits has expected-time cost for nonbinary field sizes. All binary-field bounds are worst case.
+\end{proposition}
+\begin{proof}
+Set $s=s_0+1$ and divide the bits into $s$ chunks differing in size by at most one. Omit physical server $j$ from chunk $j$ and assign the $s_0$ labels bijectively to the others by a fixed rule. All $s$ chunks are queried on every retrieval.
+
+In the additional prime-field examples uniform field symbols can be sampled by rejection from fair bits, so their client time is in expectation. For fields of nonbinary size choose a fixed group size $k$ so large that
+\[
+ \frac{\lceil k\log q\rceil}{\lfloor k\log q\rfloor}<1+\frac1{4s}.
+\]
+The same rule with $k=1$ suffices for binary extension fields. Interpret each group of $\lfloor k\log q\rfloor$ bits as $k$ base-$q$ digits. Use a fixed bijection between digits and field elements. Set unused information symbols to zero. The bit capacity and table length are
+\[
+ C_m=\lfloor D_m/k\rfloor\lfloor k\log q\rfloor,\qquad
+ T_m=\lceil N^m/k\rceil\lceil k\log q\rceil.
+\]
+Here $T_m$ is the number of stored bits after zero-padding the last table group. Each group is stored as an integer in $[0,q^k)$, with the displayed fixed bit width. The ratio $T_m/C_m$ tends to the rounding ratio above, so $T_m\le(1+1/(2s))C_m$ for all sufficiently large $m$. A probe reads its whole packed group at constant cost. Query all $k$ input symbols of a desired bit group to undo the input conversion.
+
+Fix a starting dimension $m_0$ for which the last bound holds and $C_m$ is increasing with a bounded successive ratio. This exists since $C_m/N^m$ tends to a positive constant and the dimension step is fixed. If the successive ratio is at most $A$, a greedy block holds at least a $1/A$ fraction of any remaining length at least $C_{m_0}$. Use the largest fitting block repeatedly and keep the final remainder of less than $C_{m_0}$ bits raw. The number of blocks is $O(\log n)$ since each removes at least a constant fraction of the remaining bits above the cutoff. Compute the $O(\log n)$ candidate capacities once, then greedily determine the sizes, placements and table offsets in $\pp(\log n)$ time from $n$ alone. The final raw remainder is copied only to the participating servers of its chunk. For $n\ge s$ let $o$ be the number of bits omitted at one server. Then $o\ge\lfloor n/s\rfloor\ge1$, so $n<s(o+1)\le2so$. If $T$ bits are stored there, including raw remainders at expansion one, then
+\[
+            2sT\le (2s+1)(n-o)\le 2sn .
+\]
+This gives the exact per-server storage bound. For $n<s$ use full replication with a constant query and full download. No database-dependent metadata is retained.
+
+
+For each chunk containing encoded data and each of the $k$ simultaneous symbol requests choose one lift vector of the \emph{maximum} dimension in that chunk. Put the actual target lift in its prefix of the appropriate length and fill other entries by $1$. For a dummy request use all ones. Use an independent uniform mask of the maximum dimension for each such vector. A server receives one full masked vector per request on each participating chunk and uses its prefixes for all smaller blocks in that chunk. The prefix at length $m$ equals $u_{[m]}+t r_{[m]}$. At the desired block this is exactly its required query. In all other blocks only the server algorithm is run. All queries use the same assignment of labels within a chunk. In the additive case one uses the target point itself and can pad by zero. For chunks without encoded blocks no masked message is needed. Raw remainders are always returned. Each received full vector is independently uniform at any one server. All shorter messages, access patterns and reply lengths are functions of those vectors and public parameters. The same rule applies even when the target lies in a raw tail. There are at most $s(s-1)k$ transmitted vectors of $O(\log n)$ bits each. Thus the joint view at any one physical server is independent of the requested index, and the total upload is $O(\log n)$.
+
+Because $N^m=O(C_m)$ and the chosen capacities sum to at most $n$, all tables together cost $O(n\pl n)$ time to build and pack. With $O(\log n)$ blocks of dimension $O(\log n)$, even summing the worst per-block cost gives $O(n^\alpha\pl n)$ online time. Addresses, counts and offsets have $O(\log(2n))$ bits. These estimates include listing the responses, computing the desired row, and reading the raw tails.
+\end{proof}
+
+For the multiplicative construction $D_m=|\I|$, and Lemma~\ref{lem:interp} supplies the first hypothesis. Applying the proposition to~\eqref{eq:finitealpha} proves the multiplicative estimates of Table~\ref{tab:cert}. The constants in the packing cutoff and in concentration can be large. For the finite examples, no claim is made that the asymptotic estimates are useful at current database sizes.
+
+
+\section{From low-rank errors to exact retrieval}\label{sec:rank}
+We now give the second construction. It improves the numerical bounds, makes the work exponent tend to zero, and uses only binary extension fields. It is helpful to keep three kinds of dimension separate. The local space has dimension $q$. A group of $b_0$ coordinates has dimension $q^{b_0}$, still a protocol constant. Only the number of such groups grows with the database.
+
+\subsection{A full additive grid}
+Here $q=2^u$ and $V$ is the space of polynomials of degree less than $q$ in one variable over $\F_q$. Evaluation identifies $V$ with all functions on $\F_q$. The tensor space $V^{\otimes m}$ consists of polynomials of individual degree less than $q$. The database is encoded by storing the values of a selected polynomial $f$ at all $q^m$ points, \emph{including} zero coordinates. Use an ordinary line
+\[
+        x(t)=\tgt+tr,\qquad h(T)=f(\tgt+Tr)
+\]
+for the target point $\tgt\in\F_q^m$ and a uniform mask $r$. As before $s_0$ servers receive distinct nonzero labels $t$. Take a positive constant $\gamma$ and impose
+\begin{equation}\label{eq:adddeg}
+   D=\left\lfloor m\big((q-1)/2+\gamma\big)\right\rfloor,\qquad
+   \deg f\le D,\qquad R=\lfloor D/s_0\rfloor.
+\end{equation}
+Every server supplies the information to recover the coefficients of $h(t+Z)$ through order $R$. We have $s_0(R+1)>D$. This time there is no penalty for a zero coordinate.
+
+Write $\mathsf D_a X^k=\binom{k}{a}X^{k-a}$ for the $a$th Hasse derivative, with the result defined to be zero if $k<a$. For $y\in\F_q$ the translation operator satisfies
+\[
+  (\mathsf T_y p)(X)=p(X+y),\qquad
+  \mathsf T_y=\sum_{a=0}^{q-1}y^a\mathsf D_a .
+\]
+In particular, every $\mathsf D_a$ is a linear combination of the $\mathsf T_y$ by Vandermonde inversion. A row of $\mathsf T_y$ at $x$ costs one probe at $x+y$. Our aim is to allow few choices of $y$ per position.
+
+\subsection{What a rank bound buys}
+For each of some orders $a\ge1$ choose successive approximations
+\[
+   S_{a,l}=\sum_{y\in Y_l} c_{a,l,y}\mathsf T_y,\qquad
+   E_{a,l}=\mathsf D_a-S_{a,l},\qquad
+   \rho_{a,l}=q^{-1}\operatorname{rank}E_{a,l}.
+\]
+Use nested offset sets $Y_1\subseteq\cdots\subseteq Y_L$ by taking cumulative unions if necessary. A later approximation may assign zero weight to any earlier offset. Put $B_{a,l}=\lfloor(\rho_{a,l}+\gamma)m\rfloor$. A row of an operator means its value at some $x\in\F_q$, viewed as a linear functional on $V$.
+
+\begin{lemma}[Simultaneous error limits]\label{lem:intersect}
+There is a family of subspaces of $V^{\otimes m}$, for $m$ running through multiples of a fixed integer $b_0$, of relative dimension tending to one, satisfying~\eqref{eq:adddeg} and the following conditions. For any pair $(a,l)$, every product of $m$ linear functionals with more than $B_{a,l}$ of the factors rows of $E_{a,l}$ annihilates the subspace. The other factors can be arbitrary. The spaces admit the efficient encoding and point selection of Section~\ref{sec:encode}.
+\end{lemma}
+\begin{proof}
+For one error operator $E$ of rank $\rho q$, choose a basis of $\ker E$ and complete it to a basis of $V$. In a tensor power of length $b_0$ retain the words using at most $(\rho+\gamma/3)b_0$ symbols from the complement. Their span has relative dimension $1-\exp(-\Omega_\gamma(b_0))$ or greater by the binomial tail bound. Too many rows of $E$ force one to act on a kernel symbol. Also impose the degree restriction of~\eqref{eq:adddeg} at length $b_0$ with slack $\gamma/3$, using the ordinary monomial basis. Its relative dimension tends to one by concentration. Intersect the subspaces for all pairs and for the degree condition. The codimension of the intersection is at most the sum of the codimensions. This argument permits \emph{different} bases for different operators.
+
+Choose $0<\zeta<\min(1/2,\gamma/(3q))$. Fix $b_0$ large enough that the intersection $W$ has dimension at least $(1-\zeta/2)q^{b_0}$. Put a basis of $W$ first in a basis of $V^{\otimes b_0}$ and call those basis symbols good. At $m=b_0 k$ take the span of length-$k$ words with at most $\zeta k$ other symbols. This gives rate tending to one. Each other symbol costs at most $b_0$ occurrences of any error or $b_0(q-1)$ degrees. Thus the total allowances are at most the stated limits, with integer rounding automatic. More explicitly, in a product with too many error factors, some good group must receive more than its inner limit, and its contraction is zero.
+
+All inner operations, including building $W$ by linear algebra, are constant-size operations for fixed parameters. For example, enumerate $b_0$ and test the intersection dimension until the displayed inequality holds. This terminates by the codimension bound. Slacks used for finite protocols may be chosen rational. To see that the outer encoding is efficient, let $M$ be the square evaluation matrix for one group in the chosen basis. It is invertible. Permute its rows so that $M=LU$ with $L$ lower triangular and $U$ upper triangular and both invertible, by ordinary elimination. Here the allowed outer words form a downset in the alphabet order with good symbols first. Select the rows with these same word indices in the permuted order. The restricted tensor matrix factors as the product of the restrictions of $L^{\otimes k}$ and $U^{\otimes k}$, because any contributing intermediate index is coordinatewise at most the row and column indices. The restrictions are triangular in lexicographic order with nonzero diagonal. In $L^{\otimes k}(L^{-1})^{\otimes k}$ the intermediate index lies below the row. In $U^{\otimes k}(U^{-1})^{\otimes k}$ it lies below the column. Thus restricting each inverse gives the inverse of the restriction. To encode, apply the restricted lower inverse followed by the restricted upper inverse, padding by zeros \emph{and restricting anew at each step}. Finally zero-pad the coefficients and apply the full evaluation map. Each map is a sequence of one-axis operations, costing $O(k q^{b_0}q^m)$ for the entire table.
+
+For unranking, put $a=\dim W$, $b'=q^{b_0}-a$. With $j$ positions left and remaining allowance $r$, the suffix count is
+\[
+                \sum_{\ell=0}^{\min(j,r)}\binom{j}{\ell}(b')^\ell a^{j-\ell}
+\]
+with empty sum zero. As in Section~\ref{sec:encode}, subtract the suffix counts for each smaller letter before fixing the next one. Only $O(m)$-bit integers and polynomial time in $m$ are needed for fixed parameters. Consecutive allowed dimensions now differ by $b_0$, so the bounded ratio argument in Proposition~\ref{prop:pack} still applies.
+\end{proof}
+
+\subsection{Expanding in stages}
+For the coefficient at any node, the usual product rule is
+\begin{equation}\label{eq:stageprod}
+ [Z^j]h(t+Z)=\sum_{a_1+\cdots+a_m=j}
+      \left(\prod_i r_i^{a_i}\right)
+      \big((\mathsf D_{a_1}\otimes\cdots\otimes\mathsf D_{a_m})f\big)(x(t)).
+\end{equation}
+Take one summand. Leave $\mathsf D_0$ equal to the identity. At every approximated order, first expand $\mathsf D_a=S_{a,1}+E_{a,1}$. Delete any term with more than $B_{a,1}$ occurrences of $E_{a,1}$, for each $a$. Now replace each remaining error by
+\[
+                  E_{a,l}=(S_{a,l+1}-S_{a,l})+E_{a,l+1}
+\]
+and repeat the deletion at the next level. At the last level express the surviving errors by arbitrary translations. Unapproximated positive orders may use arbitrary translations immediately.
+
+\begin{lemma}[Staged truncation]\label{lem:stages}
+This procedure is exact. For each $(a,l)$ a surviving term uses at most $B_{a,l}$ offsets outside $Y_l$ at coordinates of order $a$. Every nonzero offset uses a positive order. The coefficient of any probed value for all $j\le R$ is computable in $\pp(m)$ time for fixed parameters.
+\end{lemma}
+\begin{proof}
+Each deletion is justified at the stage when the error operators themselves are still present by Lemma~\ref{lem:intersect}. A later translation outside $Y_l$ must come from one of those error factors. There is no need for the nullspaces of successive approximations to be nested.
+
+For the algorithm, introduce one variable $U_{a,l}$ per pair. Use $S_{a,1}$ with marker one. Give $S_{a,l+1}-S_{a,l}$ the marker $\prod_{i\le l}U_{a,i}$ and $E_{a,L}$ the marker $\prod_{i\le L}U_{a,i}$. At a specified offset, take the coefficient of its translation in this expression, multiply by $(r_i Z)^a$ at position $i$, and sum over $a$. Multiply these local polynomials, reducing modulo $Z^{R+1}$ and each $U_{a,l}^{B_{a,l}+1}$. Sum the retained marker coefficients. This computes exactly the expansion that survives the staged deletions. As the number of variables is fixed and all degree bounds are linear in $m$, the work is polynomial in $m$. The client never has to enumerate the summands in~\eqref{eq:stageprod}.
+\end{proof}
+
+We will give an explicit superset of the possible offset vectors. It depends only on the public parameters. A server lists that set and returns $f(x(t)+y)$ in public order. The client uses the lemma and univariate interpolation. Uniformity of $x(t)$ gives perfect privacy, including the access pattern and reply. Proposition~\ref{prop:pack} applies with $N=q$, one field symbol per group of $u$ bits, and the target itself in place of a lift.
+
+
+\section{A vanishing work exponent over binary fields}\label{sec:curves}
+The main quantitative bound follows from a local interpolation fact. Write $\nu(j)$ for the number of ones in the binary expansion of $j$. We want to express $\mathsf D_a$ using few translations, up to operators $\mathsf D_j$ with large $\nu(j)$. These errors can have many nonzero entries, but have small rank.
+
+\subsection{Using a subfield to separate the low-weight exponents}
+Let $u$ be a sufficiently large power of two, $q=2^u$, and $h$ a power of two with $\sqrt u\le h\le u/4$. Put $b=2h$, $Q=2^b$ and $t=u/b$. Thus $\F_Q$ is a subfield of $\F_q$ of extension index $t$.
+
+\begin{lemma}[Cyclic carries]\label{lem:cyclic}
+Suppose $1\le a\le u$, $0\le j\le q-1$, $j\equiv a\bmod (Q-1)$ and $\nu(j)<h$. Let $k\in\{1,\ldots,q-2\}$ be the residue of $2^h j$ modulo $q-1$, and write $k=\sum_{i=0}^{t-1}k_i Q^i$ with $0\le k_i<Q$. Then
+\[
+   \sum_i k_i\le h\,2^h u,\qquad
+   k_1=\cdots=k_{t-1}=0\quad\Longleftrightarrow\quad j=a.
+\]
+\end{lemma}
+\begin{proof}
+The assumptions imply $0<a2^h<Q-1$ and $0<j<q-1$. Take the positions of the ones of $j$ and reduce them modulo $b$, keeping multiplicities. Whenever two entries equal $i$, replace them by one entry $i+1\bmod b$. Each step preserves the represented integer modulo $Q-1$ and reduces the number of entries by one. At termination we have the bit positions of $a$, since they are distinct and the residue is neither zero nor $Q-1$. Each original bit was advanced at most $h-1$ times on its path to a final bit. After shifting all original positions forward by $h$ modulo $b$, their residues are therefore at most $h+\lfloor\log u\rfloor<b$.
+
+Multiplication by $2^h$ modulo $2^u-1$ rotates the $u$ binary digits. Because $b$ divides $u$, the preceding argument bounds the position of each rotated bit within its base-$Q$ digit. Each contributes at most $2^h u$ and there are fewer than $h$ of them. If only the lowest digit survives then $0<k<Q-1$ by this bound for large $u$, and $k\equiv 2^h a\bmod(Q-1)$. Hence $k=2^h a$. Rotation is a permutation, which proves both directions.
+\end{proof}
+
+\begin{lemma}[Sparse formula with a low-rank error]\label{lem:moore}
+There is a common set $Y(h)$ of at most $2^{4h}$ offsets in $\F_q$. For each $1\le a\le u$ there is an operator $S_{a,h}$ supported on translations by these offsets such that
+\[
+ E_{a,h}=\mathsf D_a-S_{a,h}\ \in\
+ \operatorname{span}\{\mathsf D_j:\nu(j)\ge h\},\qquad
+ \frac{\operatorname{rank} E_{a,h}}q\le 2\exp(-h^2/(2u)).
+\]
+\end{lemma}
+\begin{proof}
+For any $\theta\in\F_q$ filtering along a subfield line gives
+\begin{equation}\label{eq:filter}
+    \frac1{Q-1}\sum_{w\in\F_Q^\times}w^{-a}\mathsf T_{w\theta}
+    =\sum_{\substack{0\le j<q\\j\equiv a\bmod(Q-1)}}\theta^j\mathsf D_j.
+\end{equation}
+This is the geometric sum over $\F_Q^\times$. A second interpolation will distinguish $a$ from all the other surviving low-weight indices.
+
+Choose $\tau\in\F_q$ of degree $t$ over $\F_Q$ and the polynomial $P$ of degree less than $t$ taking value one at $\tau$ and zero at $\tau^Q,\ldots,\tau^{Q^{t-1}}$. These conjugates are distinct. Write $P_i$ for $P$ with its coefficients raised to the power $Q^i$. At a subfield element $c$ we have $P_i(c)=P(c)^{Q^i}$. Also
+\[
+         (P_0(\tau),\ldots,P_{t-1}(\tau))=(1,0,\ldots,0),
+\]
+since $P_i(\tau)=P(\tau^{Q^{t-i}})^{Q^i}$ for $1\le i<t$.
+
+Let $\theta_c=P(c)^{2^h}$ and take the line~\eqref{eq:filter} for this $\theta_c$ for each $c\in\F_Q$. The union has at most $Q(Q-1)$ offsets. For an index $j$ in Lemma~\ref{lem:cyclic} the coefficient on the right is
+\[
+   \theta_c^j=P(c)^k=\prod_{i=0}^{t-1}P_i(c)^{k_i}.
+\]
+This equality includes possible zero values because the exponents before and after rotation are positive. The right side comes from a polynomial in $c$ of degree at most $(t-1)h2^h u<Q$ for large $u$, since $h\ge\sqrt u$. Sum the line formulas with the Lagrange weights that evaluate such a polynomial at $\tau$ from the nodes in $\F_Q$. The resulting coefficient is one if $j=a$ and zero otherwise, by Lemma~\ref{lem:cyclic}. Indices outside the selected residue class already had zero coefficient. This proves the asserted expansion for the error.
+
+Finally, in characteristic two, $(1+T)^k$ is the product of $1+T^{2^i}$ over the set bits of $k$. Thus $\mathsf D_j X^k$ can be nonzero only if each set bit of $j$ is a set bit of $k$, in which case $\nu(k-j)=\nu(k)-\nu(j)$. The error sends the span of monomials with $\nu(k)\le(u+h)/2$ into the span with weight at most $(u-h)/2$. Consequently its rank is at most the dimension of this latter span plus the codimension of the former. Each is bounded by $q\exp(-h^2/(2u))$ by the binomial tail bound.
+\end{proof}
+
+\subsection{One ordered basis for all the scales}\label{sec:flag}
+For the asymptotic result we can dispense with both the inner groups in Lemma~\ref{lem:intersect} and the separate error counters in Lemma~\ref{lem:stages}. The cost is a larger constant in the exponent. The resulting algorithm has polynomial overhead even in the field size. In particular it permits a uniform analysis with a growing number of servers.
+
+\begin{proof}[Proof of the $O(1/\sqrt{\log s})$ bound in Theorem~\ref{thm:main}]
+Use all $s_0=q-1$ nonzero labels and take $R=m$. In this proof \emph{every} polynomial of individual degree below $q$ has small enough total degree, since $(q-1)(R+1)>(q-1)m$. Take $h_0$ to be the least power of two at least $2\sqrt u$, and $h_l=2^l h_0$ for $0\le l\le H$ with $h_H=u/4$. We assume $u$ sufficiently large throughout.
+
+\mhead{Prices}
+At level $l$ approximate the first $A_l=2^l$ positive orders by Lemma~\ref{lem:moore}. Let $S_{a,l}$ be the approximation and $E_{a,l}=\mathsf D_a-S_{a,l}$ for $1\le a\le A_l$. Use $S_{a,l}=0$ at higher orders. Append a final dense level $H+1$ with $S_{a,H+1}=\mathsf D_a$ for every $1\le a<q$. Give the levels integer prices
+\[
+       d_l=5h_l\quad(0\le l\le H),\qquad d_{H+1}=2u .
+\]
+There are at most $2^{4h_l}$ offsets at level $l$ before the dense level. Give each nonzero offset $y$ the price $d(y)$ of the first level at which it is available and let $d(0)=0$. Thus
+\begin{equation}\label{eq:flagKraft}
+       \sum_{y\in\F_q}2^{-d(y)}\le 1+\sum_{l=0}^H 2^{-h_l}+2^{-u}\le 2.
+\end{equation}
+
+\mhead{Choosing a basis}
+Form the nested subspaces of the \emph{one-variable} space $V$
+\[
+    U_l=\bigcap_{j=l}^H \ \bigcap_{a=1}^{A_j}\ker E_{a,j},
+    \qquad U_0\subseteq U_1\subseteq\cdots\subseteq U_{H+1}=V.
+\]
+The intersection uses the current and \emph{later} levels only. This matters because their errors get smaller rapidly. For the error supported at weights at least $h_j$, the two tail sets in Lemma~\ref{lem:moore} are disjoint subsets of $|2\nu(k)-u|\ge h_j$. The fourth moment in Section~\ref{sec:testing} bounds the rank fraction by $3u^2/h_j^4$. Hence
+\[
+ \frac{\operatorname{codim}U_l}{q}
+ \le\sum_{j=l}^H 2^j\frac{3u^2}{h_j^4}
+ \le\frac{3}{14}\,2^{-3l}.
+\]
+Take a basis of $U_0$, extend it to $U_1$, and continue until reaching $V$. Write $e_k$ for the $k$th basis element and let $w(k)$ be the price of the first space containing it. For a uniformly chosen index $k$,
+\[
+ \E w(k)
+ \le d_0+\sum_{l=0}^H d_{l+1}\frac{\operatorname{codim}U_l}{q}
+ \le h_0\left(5+\frac{30}{14}\sum_{l\ge0} 2^{-2l}\right)<8h_0 .
+\]
+Use the span of product basis elements $\prod_i e_{k_i}(X_i)$ satisfying
+\begin{equation}\label{eq:flagcode}
+                    \sum_i w(k_i)\le 16 m h_0 .
+\end{equation}
+Markov's inequality gives rate at least $1/2$ for every $m$, and concentration gives rate tending to one for each fixed $q$. The allowed indices form a downset because the prices are nondecreasing. The permuted triangular factorization in Lemma~\ref{lem:intersect} now works directly with the $q$ by $q$ evaluation matrix of this basis. For suffix counts use $C(0,r)={\bf1}_{r\ge0}$ and $C(j,r)=\sum_k C(j-1,r-w(k))$ for $j>0$, setting all negative budgets to zero. Only budgets up to $16mh_0$ are needed. The row permutation is applied separately to each letter after unranking.
+
+\mhead{Exact truncation by a single integer}
+For $a\ge1$ write $\mathsf D_a=\sum_{l=0}^{H+1}B_{a,l}$, where $B_{a,l}=S_{a,l}-S_{a,l-1}$ and $S_{a,-1}=0$. Let $p(a)$ be the price of the first level that treats order $a$. If $a>A_H$, use the dense price. Set $p(0)=0$ and use only the identity at price zero for $a=0$. We have $p(a)\le10h_0 a$ for all $a$, since $d_{l+1}\le10h_0 2^l$.
+
+The key implication for a single letter is
+\begin{equation}\label{eq:flaglocal}
+             B_{a,l}e_k\ne0\quad\Longrightarrow\quad
+                       d_l\le\max\{w(k),p(a)\}.
+\end{equation}
+Indeed, at a level strictly beyond both prices, the current and preceding approximations are both exact on $e_k$, by the definition of $U_l$. Their difference vanishes. In any product in~\eqref{eq:stageprod} of total order at most $m$, a nonzero action on an allowed word must therefore have total price at most
+\[
+          \sum_i w(k_i)+\sum_i p(a_i)\le 26 m h_0 .
+\]
+Every product of greater price is the zero operator on the code. This argument applies before expanding the operators into probes.
+
+For a concrete algorithm, let $b_{a,l}(y)$ denote the coefficient of $\mathsf T_y$ in $B_{a,l}$. For each address vector $y=(y_i)$ with $\sum_i d(y_i)\le 26 m h_0$, form the product
+\[
+ \prod_{i=1}^m \left({\bf1}_{y_i=0}
+       +\sum_{a=1}^{q-1}\sum_{l=0}^{H+1}
+                  b_{a,l}(y_i)(r_i Z)^a C^{d_l}\right)
+ \pmod {Z^{m+1},\ C^{26 m h_0+1}}.
+\]
+After truncation set $C=1$, multiply by the stored value at $x(t)+y$, and sum over the listed vectors. This gives every coefficient needed at $t$. A difference at level $l$ uses only offsets available by that level. The variable $C$ records the price of the whole difference, even when a particular offset was available earlier. This is why truncation preserves all necessary cancellations.
+
+By~\eqref{eq:flagKraft} there are at most $2^{(26h_0+1)m}$ listed vectors. Feasible prefixes are extended with zero as before. Field generation, finding the subfield and its primitive elements, forming the matrices, choosing the basis and the triangular factors, and the dynamic program all take $\pp(q,m)$ time. For example, test monic binary moduli of degree $u$ by trial division by all monic polynomials of degrees at most $u/2$. Test a generator by its cycle, and enumerate the elements fixed by the $Q$-power map for each subfield. These searches are polynomial in $q$. Counts take $O(1+m\log q)$ bits. Generating the addresses and computing the truncated products cost $\pp(q,m)$ per vector. Univariate interpolation has the same polynomial overhead. These estimates use a fixed polynomial independent of $q$.
+
+A block thus has online cost at most $2^{(26h_0+1)m}\pp(q,m)$ and can be encoded in $q^m\pp(q,m)$ time. For fixed $q$, Proposition~\ref{prop:pack} gives exponent at most $(26h_0+1)/u=O(1/\sqrt u)$ with $q$ physical servers. For every sufficiently large fixed $s$ take the largest power of two $u\le\log s$, so $u>(\log s)/2$. Additional servers can be idle. Taking the exponent strictly below a given $\eps$ absorbs the polylogarithmic factors.
+\end{proof}
+
+\subsection{When the number of servers grows}\label{sec:uniform}
+The preceding estimates are uniform in $q$. Ghoshal et al.~\cite{glm} already obtain subpolynomial work for growing server counts. We spell out two consequences of the price construction, with all local linear algebra included in the time bounds.
+
+\begin{corollary}\label{cor:uniform}
+With one-server privacy, exact recovery, raw replies and at most $n$ bits stored at each server, the following choices are possible.
+\begin{itemize}
+\item With $O(\log n)$ servers the upload is polylogarithmic, total preprocessing takes $n\pl n$ time and total online work and communication are $n^{O(1/\sqrt{\log\log n})}$.
+\item With $2^{O((\log n)^{2/3})}$ servers the total online work and communication are $2^{O((\log n)^{2/3})}$. Total storage and preprocessing are at most $n\,2^{O((\log n)^{2/3})}$.
+\end{itemize}
+\end{corollary}
+\begin{proof}
+Let $u$ be a growing power of two with $u=o(\log n)$ and $q=2^u$. Choose the largest $m$ for which $u q^m\le n/8$. The bit capacity of a block is at least $u q^m/2> n/(16q)$. Divide the file evenly among four disjoint groups of $q-1$ servers. Use equal-size blocks in each group and pad the last payload. Each server stores at most $2\lceil n/4\rceil+u q^m\le n$ bits for large $n$. Every group can use a single independently masked vector for all its blocks as in Proposition~\ref{prop:pack}. The target is needed only in its own block. Thus the upload is $O(q\log n)$.
+
+There are $O(q)$ blocks. Including all answers and the client, online time and communication are bounded by
+\[
+  2^{O(m\sqrt u)}\pp(q,\log n)
+    =2^{O((\log n)/\sqrt u +u+\log\log n)}.
+\]
+Total preprocessing costs $n\pp(q,\log n)$. Choose $u$ as the largest power of two at most $\log\log n$ or $(\log n)^{2/3}$, respectively. Finitely many small sizes can use full download.
+\end{proof}
+
+\mhead{Coalitions of servers}
+For privacy against any $\tau$ servers, $1\le\tau\le s$, the same storage, preprocessing and upload bounds for fixed $s$ hold with work exponent
+\[
+               O\left(\sqrt{\frac{\log(2\tau)}{\log s}}\right).
+\]
+In particular this exponent tends to zero for $\tau=s^{o(1)}$. The limit here compares a sequence of fixed-server protocols.
+
+To see this, let $u$ again be the largest power of two at most $\log s$. If $\log(2\tau)>u/1024$, full download gives the bound with an absolute constant. Otherwise replace the line by $\tgt+\sum_{j=1}^{\tau}t^j r_j$ with independent masks. The Vandermonde determinant gives joint uniformity at any $\tau$ distinct nonzero labels. Use $R=\tau m$. In the local product replace $r_i Z$ by the increment at $t$ of the corresponding coordinate polynomial. Its constant term is zero, so order $a$ still consumes at least $a$ degrees. Use independent masks across chunks.
+
+Take $h_0$ the least dyadic integer at least $2\sqrt{u\ln(2\tau)}$, $h_l=2^l h_0$ through $h_H=u/4$, and $A_l=\tau 2^l$. Here $h_0\le u/4$. The finite subfield formula in Section~\ref{sec:otherchecks} allows these larger orders. Indeed $\log(2\tau)\le h_0/4$ by our assumption, and $\log u=o(h_0)$ uniformly. For all sufficiently large $u$,
+\[
+        2^{h_l} A_l u < 2^{2h_l}-1
+\]
+since $2^l\le u$. Thus both interpolation inequalities hold with $b=2h_l$ and extension degree $u/b$. The error has binary weight at least $h_l+1$, so we may apply the exponential tail argument at the end of Lemma~\ref{lem:moore}. It gives
+\[
+ \frac{\operatorname{codim}U_l}{q}
+ \le \sum_{j=l}^H 2^j (2\tau)^{1-2\cdot 4^j}=O(2^{-3l}).
+\]
+Hence $\E w=O(h_0)$ as before. Also $p(a)\le 5h_0+10h_0a/\tau$ for all orders, including the dense level, since $d_{H+1}=8h_H$. With an absolute constant in the budget of~\eqref{eq:flagcode}, equation~\eqref{eq:flaglocal} gives total price $O(m h_0)$ even when the sum of orders is $\tau m$. This proves the claimed exponent.
+
+
+
+\mhead{Total storage}
+For a fixed $\eps$, let $q_\eps$ denote the required group size. With $s\ge q_\eps$ one can partition the database evenly among $\lfloor s/q_\eps\rfloor$ disjoint groups, querying all groups independently. Empty groups and surplus servers are idle. A group of size $q_\eps$ holds at most $q_\eps$ times its payload. Since $\lfloor s/q_\eps\rfloor\ge s/(2q_\eps)$, for fixed $s$ this gives $O_\eps(n/s+1)$ bits per server and $O_\eps(n)$ bits in total.
+
+
+\section{Smaller numerical examples from additive translations}\label{sec:additive}
+This section proves the stronger finite estimates in Theorem~\ref{thm:num}. It uses Section~\ref{sec:rank} and explicit rank computations. The general proof in Section~\ref{sec:curves} does not need these computations.
+
+\subsection{Explicit first-order formulas}
+Take $q=v^2$ with $v=2^r$, and let $g$ be a generator of $\F_q^\times$. Approximate only $\mathsf D_1$. For $l=0,1,\ldots,L$, take $d_l=2^l+1$ directions $1,g,\ldots,g^{d_l-1}$ and the offsets
+\[
+    Y_l=\bigcup_{i=0}^{d_l-1}g^i\F_v^\times,\qquad |Y_l|=d_l(v-1).
+\]
+All examples have $d_L<v+1$. Set $z_i=g^{(v-1)i}$. Take the unique $2^l$th roots $\xi_i$ of $z_i$ in the group of order $v+1$, and the Lagrange weights $w_i$ for evaluating at zero on these $d_l$ distinct nodes. Thus $\sum_i w_i\xi_i^j={\bf1}_{j=0}$ for $0\le j\le 2^l$.
+
+Define
+\[
+ S_l=\sum_{i=0}^{d_l-1} w_i\sum_{y\in g^i\F_v^\times} y^{-1}\mathsf T_y,\qquad
+ M_e=\sum_i w_i z_i^e.
+\]
+The coefficient of $\mathsf D_j$ is zero unless $j=1+(v-1)e$ with $0\le e\le v$. In that case it is $M_e$ by~\eqref{eq:filter}, using that $v-1$ is one in the field. We have $M_0=1$, $M_1=0$ and therefore
+\begin{equation}\label{eq:finiteE}
+ E_l=\mathsf D_1-S_l=\sum_{a=1}^{v-1} M_{a+1}\mathsf D_{va+v-a}.
+\end{equation}
+This is a concrete version of eliminating aliases. Increasing $l$ cancels the moments at more dyadic fractions of the cyclic order.
+
+\mhead{Rank calculation}
+In the monomial basis label $X^{vi+j}$ by $(i,j)$, $0\le i,j<v$. Each term of~\eqref{eq:finiteE} lowers $i+j$ by $v$ whenever it is nonzero, by the binary subset rule. Different input sums have disjoint output spans. To compute the rank it therefore suffices to add the ranks of $v-1$ matrices. For each $v\le m'<2v-1$ take rows $i=m'-v+1,\ldots,v-1$ and columns $t=0,\ldots,m'-v$. With $j=m'-i$ the entry is
+\[
+  M_{i-t+1}\,{\bf1}_{\{t\preceq i\}}{\bf1}_{\{m'-v-t\preceq j\}},
+\]
+where $c\preceq d$ means that every set bit of $c$ is a set bit of $d$. This is the coefficient of the output monomial indexed by $(t,m'-v-t)$. The transpose convention leaves the rank unchanged.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrlr}
+\toprule
+$q$ & Polynomial in hex & Ranks for $d_l=2,3,5,9,\ldots$ & $L$\\
+\midrule
+$1{,}024$ & \texttt{409} & $256,170,114,72,42$ & 4\\
+$4{,}096$ & \texttt{1053} & $1024,682,460,308,204,102$ & 5\\
+$16{,}384$ & \texttt{402b} & $4096,2730,1842,1246,840,532,306$ & 6\\
+$65{,}536$ & \texttt{1002d} & $16384,10922,7372,5000,3408,2296$ & 5\\
+\bottomrule
+\end{tabular}
+\caption{Exact ranks of the successively smaller errors $E_l$. Bit $i$ of each hex integer is the coefficient of $X^i$ in the field modulus. The generator is the residue of $X$. The program \texttt{check\_additive.py} checks the complete multiplicative cycle, computes the ranks and certifies the logarithms.}
+\label{tab:rank}
+\end{table}
+
+\subsection{Converting the ranks into a probe bound}
+Put $\rho_l=\operatorname{rank}(E_l)/q$, $r_0=(q-1)/(2s_0)$. Partition $\F_q$ into the zero offset, $Y_0$, the successive differences $Y_l\setminus Y_{l-1}$ for $1\le l\le L$, and the remaining nonzero offsets. Give these sets total probability masses in order
+\begin{equation}\label{eq:masses}
+   (1-r_0,\ r_0-\rho_0,\ \rho_0-\rho_1,\ \ldots,\ \rho_{L-1}-\rho_L,\ \rho_L).
+\end{equation}
+Within a set divide the mass evenly, giving a probability $p(y)$ per offset. Let $p_0,p_1,\ldots,p_{L+2}$ denote these per-offset probabilities in order. They are positive and nonincreasing and $p_1^2\le p_0p_{L+2}$ for every instance used in Theorem~\ref{thm:num}. All these are rational comparisons.
+
+Assign price $\log(p_0/p(y))$ to offset $y$. A positive offset costs the base price $A=\log(p_0/p_1)$ plus the increments $b_l=\log(p_{l+1}/p_{l+2})$ at the levels $l$ it leaves. A term of Taylor order two or greater can pay for any offset with its base prices alone since $2A\ge\log(p_0/p_{L+2})$. At order one use Lemma~\ref{lem:stages}. Consequently each surviving vector has price at most
+\[
+           RA+\sum_{l=0}^L \lfloor(\rho_l+\gamma)m\rfloor b_l .
+\]
+Every such vector has probability under $p^{\otimes m}$ at least $p_0^m$ times two to the negative of that bound. The sum of probabilities is one. The resulting bound on the base-two logarithm of the probe count, divided by $m$, is at most
+\[
+ \log(1/p_0)+r_0 A+\sum_l\rho_l b_l+O_q(\gamma)
+      =\sum_y p(y)\log(1/p(y))+O_q(\gamma).
+\]
+The equality is a telescoping sum using~\eqref{eq:masses}. All price tests for listing a vector can be made by multiplying and comparing rational numbers of $O_q(m)$ bits. Zero is a free completion at each step.
+
+The limiting exponent is this entropy divided by $\log q$. The script brackets it by the rational logarithm method from Section~\ref{sec:finite}. For example with $q=4096$ and $s_0=4095$ the exponent lies between $0.48088578121$ and $0.48088578122$. Keeping $q=4096$ and using $3869$ labels gives a value between $0.49999932398$ and $0.49999932400$. Take $\gamma>0$ small enough in each case to preserve the strict displayed bounds, then use Proposition~\ref{prop:pack}. These are the bounds for the square-field formulas. The next construction improves them at $q=4096$.
+
+
+\subsection{A sharper finite construction using a quadratic curve}\label{sec:projective}
+The following examples use a degree-three field extension. Let $Q=2^b$, $q=Q^3$, and $\tau$ be the residue class of $X$ in the indicated binary field. It generates $\F_q^\times$. Write $v=\tau^Q$, $z=v^Q$ and
+\[
+       P(T)=\frac{(T-v)(T-z)}{(\tau-v)(\tau-z)} .
+\]
+Use the $Q+1$ points of $\F_Q\cup\{\infty\}$, taking $P(\infty)$ to be its leading coefficient. Put $\theta_c=P(c)^{Q/2}$. This list of directions is fixed across all levels.
+
+At level $h=0,\ldots,b-1$ set $D'=2^{h+1}$ and $d=Q/D'$. Take the first $D'+1$ points $c$ in the order below. Let $\lambda_c$ be the weights for evaluation at $\tau^d$ from the nodes $c^d$ on polynomials of degree at most $D'$. If $\infty$ occurs its datum is the coefficient of degree $D'$. In that case use ordinary interpolation on the $D'$ finite nodes for degree below $D'$ and give $\infty$ weight $\prod_{c\ {\rm finite}}(\tau^d-c^d)$. Indeed, subtracting the degree-$D'$ coefficient times the monic polynomial vanishing on these nodes reduces the degree. Use
+\begin{equation}\label{eq:projective}
+         S_h=\sum_c\lambda_c\sum_{w\in\F_Q^\times}w^{-1}\mathsf T_{w\theta_c}
+\end{equation}
+as our approximation to $\mathsf D_1$. The choice follows the curve in Lemma~\ref{lem:moore}. Conjugating both the nodes and $\tau$ by the $d$th power leaves the same directions after raising the resulting polynomial values to $2^h$. The extra node at infinity permits a final level with $Q+1$ directions.
+
+\mhead{Exact certificates}
+In the natural order, the point list starts with $0$, continues with $\tau^{i(q-1)/(Q-1)}$ for $0\le i<Q-1$, and ends with $\infty$. For $b=4$ use the permutation of zero-based indices
+\[
+              (0,1,3,4,12,2,5,6,7,8,9,10,11,13,14,15,16).
+\]
+For $b=5,6$ use the natural order. The moduli for $b=4,5,6$ are \texttt{1053}, \texttt{8003} and \texttt{40027} in hex, respectively. The rank calculation can be carried out directly, with no hypothesis about how many moments the formula cancels. The error is a sum of $\mathsf D_j$ at $j=1+(Q-1)e$, with coefficients
+\[
+       C_e={\bf1}_{e=0}-\sum_c\lambda_c\theta_c^{1+(Q-1)e}.
+\]
+This follows from the same geometric sum as~\eqref{eq:filter}. In column $k$, place $C_e$ in row $k-j$ when $j\preceq k$ and zero elsewhere. Distinct residues of $k$ modulo $Q-1$ have disjoint output residues, so their ranks add. The resulting lists are
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rll}
+\toprule
+$q$&Cumulative offset counts&Error ranks\\
+\midrule
+$4096$&$45,75,135,255$&$1360,1008,722,320$\\
+$32768$&$93,155,279,527,1023$&$10912,8160,6088,4384,1536$\\
+$262144$&$189,315,567,1071,2079,4095$&$87360,65472,49390,37126,26590,7168$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Use the same bins as in Section~\ref{sec:additive}, with $l=h$ and $Y_h$ the supports of~\eqref{eq:projective}. Let $m_i$ denote the masses in~\eqref{eq:masses}, and $n_i$ the bin sizes. We can use any positive integer weights $W_i$ with $W_0\ge W_1\ge\cdots\ge W_{\rm last}$ and $W_1^2\le W_0 W_{\rm last}$. In fact take $p_i=W_i/P$ where $P=\sum_i n_i W_i$. The same price calculation gives limiting exponent
+\begin{equation}\label{eq:cross}
+                    \frac{\sum_i m_i \log(P/W_i)}{\log q}.
+\end{equation}
+Using the exact masses divided by bin sizes for $p_i$ could violate the inequality for orders at least two. The following choices enforce it. The first three rows use $q=4096$. The last two use $q=s$.
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rlr}
+\toprule
+Servers & $W_0,W_1,\ldots,W_{\rm last}$ & Exponent below\\
+\midrule
+$3579$ & $46414881,372053,286458,116374,81787,2983$ & $0.499987$\\
+$3600$ & $46613595,370642,286458,116374,81787,2948$ & $0.498049$\\
+$4096$ & $50802434,337600,286458,116374,81787,2244$ & $0.457272$\\
+$32768$& $53466501,117191,117191,50994,20969,17523,257$ & $0.411833$\\
+$262144$&$55763074452,42851635,42851635,24344429,$&$0.380661$\\
+&$9282430,3987267,3675052,32930$&\\
+\bottomrule
+\end{tabular}
+\end{center}
+The script \texttt{check\_projective.py} verifies the supports, ranks and rational bounds, with additional server counts. The largest case uses the compiled helper \texttt{rank\_blocks.cpp}. For $3579$ servers,~\eqref{eq:cross} lies between $0.49998694519$ and $0.49998694520$. For $4096$ servers it lies between $0.45727178257$ and $0.45727178258$. Positive slack in the code and polynomial overhead fit inside the displayed strict bounds. These are sufficient server counts. No minimality is asserted.
+
+
+\subsection{A smooth storage--work tradeoff}\label{sec:tilt}
+The same approximations give a continuous tradeoff if one allows superlinear storage. This addresses a related issue in~\cite[\S2.4]{modular} for our own family. We use $q-1$ identical servers, with all nonzero labels. Let $0<z<1$ and define
+\[
+    \pi(k)=\frac{z^k}{\sum_{i=0}^{q-1} z^i},\qquad
+    \mu=\sum_k k\pi(k),\qquad H(\pi)=\sum_k\pi(k)\log(1/\pi(k)).
+\]
+For each level $l$ let $P_l$ be the pivot indices obtained by scanning $E_lX^k$ in increasing $k$ and marking an index whenever the image increases the span. Put $\beta_l=\sum_{k\in P_l}\pi(k)$. Use~\eqref{eq:masses} with $r_0=\mu/(q-1)$ and $\rho_l=\beta_l$. Keep the same checks on the resulting offset probabilities $p$, in particular $p_1^2\le p_0p_{L+2}$. Levels may be omitted.
+
+\begin{proposition}\label{prop:tilt}
+For any such choice and any constant $\delta>0$, storage per server and preprocessing time are $O(n^{\log(q)/H(\pi)+\delta})$. Online work and communication are $O(n^{H(p)/H(\pi)+\delta})$, with $O(\log n)$ upload, exact correctness and one-server privacy.
+\end{proposition}
+\begin{proof}
+For any one $l$, replace each nonpivot monomial $X^k$ by $X^k$ minus a linear combination of earlier pivot monomials so that the result is killed by $E_l$. Leave pivot monomials unchanged. This triangular basis respects every total degree cap under tensor products. In particular, under a fixed total degree cap, we can count the dimension loss from limiting the number of pivots in \emph{each} such basis separately.
+
+At length $b_0$ take total degree at most $\lfloor\mu b_0\rfloor$ and allow $(\beta_l+\eta)b_0$ pivots at level $l$, for small fixed $\eta>0$. The degree space has dimension at least $2^{b_0 H(\pi)-O_{q,z}(\log b_0)}$. For example, round down the multiplicities $b_0\pi(k)$ for all positive letters $k$ and use zeros to fill the remaining positions. This type meets the cap and has the claimed number of words by the multinomial formula and Stirling's bound.
+
+Every word under the degree cap has $\pi^{\otimes b_0}$-probability at least $2^{-b_0H(\pi)}$, since $z<1$. The number that violate the pivot limit at a given level is at most $2^{b_0H(\pi)} e^{-2\eta^2 b_0}$ by Hoeffding. Subtract these bounds on the codimensions inside the degree space. The intersection has dimension $M\ge 2^{b_0(H(\pi)-o(1))}$ as $b_0$ grows.
+
+Fix $b_0$ sufficiently large. Take ordinary tensor powers of this intersection, prescribing $M$ independent values per group by a fixed choice of rows, with a full table of $q^{b_0}$ entries per group. For an $n$-bit input use the smallest number of groups $k$ for which $M^k\log q\ge n$, padding unused payload bits. The costs of interpolation and point selection follow by tensoring the fixed maps. The global degree and pivot limits add over groups. The same staged deletions and price count give at most $2^{b_0 k(H(p)+O_{q,z}(\eta))}$ probes. There is no need to compare arbitrary real numbers during retrieval. The inner caps are fixed integers. For the address list round $A$ up and each increment $b_l$ down to a multiple of $1/H$ with $H$ a large fixed integer. This preserves $A\ge\sum_l b_l$ and hence the payment for higher orders. Use the rounded prices in the budget with the actual total order and pivot caps. On each address the discrepancy from the original price is $O_q(b_0 k/H)$, and the same holds for the budget. The original probability bound thus loses only another $O_q(1/H)$ in the exponent per position. First choose $\eta$ small and $H$ large, then $b_0$ large with $M\ge2$. Since $k<1+\log(n/\log q)/\log M$ for sufficiently large $n$, both claimed exponents follow with room for the polynomial overhead in $k$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+Servers & $z$ & $L$ & Storage exponent below & Work exponent below\\
+\midrule
+15 & $13/16$ & 1 & $1.149173$ & $0.497779$\\
+63 & $31/32$ & 2 & $1.038967$ & $0.484966$\\
+255 & $255/256$ & 3 & $1.007414$ & $0.493719$\\
+255 & $127/128$ & 3 & $1.028314$ & $0.429329$\\
+1023 & $4095/4096$ & 4 & $1.000376$ & $0.499933$\\
+1023 & $1023/1024$ & 4 & $1.005906$ & $0.449847$\\
+1023 & $511/512$ & 4 & $1.022401$ & $0.389127$\\
+\bottomrule
+\end{tabular}
+\caption{Separate tradeoff examples with \emph{superlinear} space, certified by \texttt{check\_tradeoff.py}. For $q=16,64,256$ the moduli in hex are \texttt{13}, \texttt{43}, \texttt{11d}. Small positive slack in Proposition~\ref{prop:tilt} is absorbed in the displayed bounds.}
+\label{tab:tilt}
+\end{table}
+
+
+\section{Short communication with paired servers}\label{sec:compress}
+We can reduce the communication by giving each server a partner with the same table. We adapt Li's two-list method~\cite[Proposition~9.2]{li} to field-valued selectors and evaluation on just the queried entries. The derivation here is self-contained. The raw-reply theorems are independent of this section. For related approaches to short communication see also Ball, Podolskii and Prior~\cite{bpp}.
+
+\subsection{A product with private selectors}
+Fix an alphabet $\Sigma$ of constant size. For $m$ positions put $J=\lceil\log(2m)\rceil$. Allow a binary field $K=\F_{2^\kappa}$ with $\kappa\le cJ$ for a fixed constant $c$. A client has arbitrary $\lambda_i:\Sigma\to K$. Two parties hold the same sparse list of pairs $(z,c_z)$ with $z\in\Sigma^m$, $c_z\in K$. The desired output is
+\begin{equation}\label{eq:product}
+                       \sum_z c_z\prod_{i=1}^m\lambda_i(z_i).
+\end{equation}
+This is the product-task formulation of~\cite[\S3.2]{rag} with general field-valued selectors. It is important that the server can visit just the given list, even when the surrounding array is much larger.
+
+\begin{lemma}[Product protocol]\label{lem:product}
+There is a perfectly private, exact, one-round protocol for~\eqref{eq:product} with $2^{O_{c,\Sigma}(J^2)}$ bits of communication and client time. A server spends $2^{o_{c,\Sigma}(m)}$ time per listed pair, plus $2^{O_{c,\Sigma}(J^2)}$ overhead. The messages from the client are independent of the list.
+\end{lemma}
+
+\subsection{A Boolean identity for products}\label{sec:boolprod}
+We give the binary case of Li's product formula~\cite[Lemmas~7.1--7.3 and~9.1]{li}, including its construction cost. It builds on Ragavan's interpolation argument~\cite[\S6]{rag} and the ordered composition used by Zyskind~\cite{zysorig,zys}. We use larger absolute constants to simplify the estimates. In this subsection all degrees on bits refer to the unique multilinear representative of a function on the Boolean cube. Formal powers in auxiliary polynomials are retained until we explicitly evaluate on bits.
+
+\begin{lemma}[Boolean product formula]\label{lem:boolprod}
+Let $g=(g_i)_{i=1}^d$, $u=(u_j)_{j=1}^s$ and $b=(b_{ji})$ be bits, $d\ge1$. Write $G=\prod_i g_i$, $U=\prod_j u_j$ and $v_{ji}=b_{ji}+u_j g_i$. Set $\ell=\lceil\log(2d)\rceil$ and $C=64$. If $s\ge16C\ell$, there is a public polynomial $P(u,v)$ over $\F_2$ with $u$-degree at most $s$, $v$-degree at most $d+O(s)$ and
+\begin{equation}\label{eq:li}
+           \deg_u\big(GU-P(u,b+ug^\top)\big)\le s-\lfloor s/(8C)\rfloor
+\end{equation}
+for every $g,b$. Its monomials can be listed in $2^{O(d\log(2+\ell)+s\log(2+s))}$ bit operations.
+\end{lemma}
+
+\begin{proof}
+We first construct a formula with error degree $s-h$ for any $h\ge1$ and $s\ge C(h+\ell)$. An ordered grouping at the end gives the faster listing bound.
+
+\mhead{An interpolation fact}
+Let $V$ have dimension $m$ over $\F_2$, and choose nested subspaces $E_0,\ldots,E_m$ of its dual with $\dim E_j=j$. For a list of linear forms $\rho_i$ put
+\[
+       \lambda=4/3,\qquad B=\max_{0\le j\le m}
+                    \lambda^j|\{i:\rho_i\notin E_j\}|.
+\]
+Consider functions $f(x;\rho)$ of coordinate degree at most $k$ in $x\in V$, linear in each form separately. If $\lambda^m\ge256^k B$, evaluation at $(x;\rho)$ is a linear combination of evaluations at $(t;\sigma)$ with at most $k$ indices satisfying $\sigma_i(t)=1$. The combination works simultaneously for all these functions.
+
+We prove this by induction on $k$. For $k=0$ take $t=0$. If $B=0$ the original evaluation works. Otherwise subtract evaluation at $(0;\rho)$ and work with differences of evaluations at two points $x,y$ with a common tuple $\sigma$. Write $w=y-x$. A slot is active when $\sigma_i(w)=1$. We first split each difference until at most one slot is active.
+
+Suppose $a\ge2$ slots are active. Set
+\[
+  D=\lceil(a-1)/4\rceil,\quad A=\lfloor(a-1)/8\rfloor,\quad
+  j=\lceil\log_\lambda(8B/(a-1))\rceil .
+\]
+We justify momentarily that $j<m$ and at most $A$ forms lie outside $E_j$. Take $v_0$ annihilated by $E_j$ but detected by $E_{j+1}$. Choose $\xi\in E_{j+1}$ with $\xi(v_0)=1$ and $\xi(w)=0$, adding an active form of $E_j$ if necessary. In $r=a-D-A$ active slots replace $\sigma_i$ by $\sigma_i+z_i\xi$ to obtain a multilinear difference $H(z)$. We need $H(0)$.
+
+Every coefficient of degree at least $D$ is a difference with at most $a-D$ active slots, since at least $D$ forms were replaced by $\xi$. Subtract these high terms. The remaining polynomial has degree below $D$, hence is determined linearly by values at distance at most $D-1$ from the all-ones word. Indeed, change variables to $1+z$ and recover coefficients in increasing support size. Thus it suffices also to split the evaluations of $H$ at weights $p\ge r-D+1\ge D+A$. Here $3D+2A\le a+1$, as one sees by writing $a-1$ modulo eight. Split at $x+v_0$. On $v_0$ at most $A+p$ slots are active. On $w-v_0$ the $p$ changed slots previously in $E_j$ become inactive, so at most $A+a-p$ slots are active. Both bounds are at most $a-D$.
+
+Along each path $a-1$ falls by a factor of at least $\lambda$, so the chosen indices $j$ strictly increase. Initially $a\le B$. When a split is needed, $1\le j<m$ by the hypothesis with $k\ge1$. Earlier changes added or substituted forms lying in the current $E_j$. Thus there are at most $B\lambda^{-j}\le(a-1)/8$ forms outside it, proving the assertions used above. At a fixed level $i$ only steps with $j\ge i$ can increase the number outside $E_i$. Each changes at most $a\le16\lambda B\lambda^{-j}$ slots. The final profile is at most $128B$, by summing this geometric series and adding the original count.
+
+At a leaf, a zero direction contributes nothing. Otherwise freeze the one active slot if present. All remaining forms descend to $\bar V=V/\langle w\rangle$. For the new level $i<m$ use $E_i$ if $E_i\subseteq w^\perp$, and $E_{i+1}\cap w^\perp$ otherwise. This gives nested spaces of dimension $i$ containing $E_i\cap w^\perp$, so the profile stays at most $128B$. Take an affine section $s_0$ passing through $x$. The difference at $s_0(z)$ and $s_0(z)+w$ has degree at most $k-1$ in $z$ since the top terms cancel. Apply induction using $\lambda^{m-1}\ge256^{k-1}128B$. The two lifts agree on all unfrozen forms and the frozen slot costs at most one additional detection. This proves the interpolation fact.
+
+\mhead{A polynomial with missing low-weight terms}
+Let $m_0$ be the least positive integer with $\lambda^{m_0}\ge256^{h-1}d$. Put $a_0=16h$ and write $\nu$ for binary weight. We claim there is a formal polynomial $R$ over $\F_2$ of degree below $2^{a_0}(1+d2^{m_0})$ such that every monomial $Z^\alpha$ in it has $\sum_i\nu(\alpha_i)\le d+a_0$ and
+\begin{equation}\label{eq:digitproduct}
+ R(g+Z)=G+\sum_{\beta\ne0}\kappa_\beta(g)Z^\beta,\qquad
+ \kappa_\beta(g)\ne0\ \Longrightarrow\ \nu(|\beta|)\ge h
+ \quad(\beta\ne0)
+\end{equation}
+at every Boolean $g$. Here $|\beta|=\sum_i\beta_i$.
+
+Apply the interpolation fact on $V=\F_{2^{m_0}}$ with $x=1$, $k=h-1$ and all $d$ forms equal to a form $\phi$ with $\phi(1)=1$ spanning $E_1$. Then $B=d$. For each resulting evaluation $(t;\sigma)$ write $\sigma_i(z)=\operatorname{Tr}(\alpha_i z)$. The trace pairing is nondegenerate because the trace polynomial is nonzero of degree below the field size and multiplication by any nonzero element is bijective.
+
+At slot $i$ give a blank weight $\sigma_i(t)$ and a letter $j\in\{0,\ldots,m_0-1\}$ weight $(\alpha_i(1+t))^{2^j}$. Multiply weights across slots, combine by the interpolation coefficients, then project linearly to $\F_2$ fixing $1$. These word weights have three properties.
+\begin{enumerate}
+\item They sum to one. Before interpolation the sum at slot $i$ is $\sigma_i(1)$.
+\item A word of nonzero weight has fewer than $h$ blanks, by the detection bound.
+\item Prescribe letters $j_i$ at a nonempty set $I$ of positions. If $\nu(c)<h$ for $c=\sum_{i\in I}2^{j_i}$, the weights of all extensions sum to zero. Before interpolation the sum is
+\[
+              (1+t)^c\prod_{i\in I}\alpha_i^{2^{j_i}}
+                           \prod_{i\notin I}\sigma_i(1).
+\]
+It is separately linear in the forms, and has coordinate degree at most $\nu(c)$ in $t$ by Frobenius linearity. Apply interpolation coordinatewise and use its value at $t=1$.
+\end{enumerate}
+
+For a blank set $B_0$ with $|B_0|<h$ choose a binary linear map $A$ into $a_0$ bits whose nonzero inputs have image weight at least $2h-1$. A random matrix works with positive probability. For each fixed nonzero input the image is uniform, and Hoeffding bounds the failure probability by $e^{-9h/2}$. There are fewer than $2^h$ inputs to check. On the disjoint balls of radius $h-1$ around $Ax$, define a Boolean function equal to $\prod_{i\in B_0}x_i$, extending it by zero elsewhere. In its multilinear polynomial substitute $\sum_{i\in B_0} A_{ji}Z_i^{2^j}$ in coordinate $0\le j<a_0$. Call the result $M_{B_0}$ and take $M_\varnothing=1$.
+
+After shifting by $g$, its constant is $\prod_{i\in B_0}g_i$. All other terms use at least $h$ distinct digit positions below $a_0$. Indeed, translating the multilinear polynomial by the codeword makes it constant on every subcube supported on at most $h-1$ coordinates. Uniqueness of multilinear representation eliminates all positive degrees below $h$, and each substituted coordinate uses its own digit position.
+
+Form $R$ as the weighted sum over words of
+\[
+               M_{B_0}\prod_{i\notin B_0} Z_i^{\,2^{a_0+j_i}} .
+\]
+The stated degree bounds follow by counting the available digits. The constant after shifting is $G$ by property~1. The blank positions use only low digits, disjoint from the high digits even after adding exponents. A positive shifted term with $\nu(|\beta|)<h$ must therefore use the blank constant. Its high digits prescribe letters in a nonempty set $I$, and the other positions supply $\prod_{i\notin I}g_i$. Property~3 cancels the coefficient. This proves~\eqref{eq:digitproduct}.
+
+\mhead{Using the missing terms}
+Put $r=a_0+m_0+\ell+2$ and $Q=2^r-1$. Then $\deg R<Q$ and $r\le C(h+\ell)\le s$, since $m_0\le20h+3\ell$. In a binary basis $e_1,\ldots,e_r$ of $\F_{2^r}$ write
+\[
+ \zeta=\sum_{j=1}^r e_j(1+u_j),\qquad
+ V_i=\sum_{j=1}^r e_j v_{ji}=\zeta g_i+\rho_i .
+\]
+The $\rho_i=\sum_{j=1}^r e_j(b_{ji}+g_i)$ are independent of $u$ as formal expressions. With $R=\sum_\alpha R_\alpha Z^\alpha$, homogenization of~\eqref{eq:digitproduct} gives
+\[
+ H=\sum_\alpha R_\alpha\zeta^{Q-|\alpha|}V^\alpha
+    =G\zeta^Q+\sum_{\beta\ne0}\kappa_\beta(g)\zeta^{Q-|\beta|}\rho^\beta .
+\]
+This is a polynomial identity, including when $\zeta=0$. On bits, $\zeta^Q=1+\prod_{j\le r}u_j$. Each Frobenius power of $\zeta$ is affine in the bits, and $\nu(Q-|\beta|)=r-\nu(|\beta|)$. Thus after subtracting $G\prod_{j\le r}u_j$ the $u$-degree is at most $r-h$. Project $H$ linearly to $\F_2$ fixing $1$, and multiply by the remaining $s-r$ bits to obtain $P$. Before substitution, the same Frobenius argument bounds the $v$-degree by $d+16h$ and the $u$-degree by $s$.
+
+We can find $R$ directly by solving linear equations over $\F_2$. Search among monomials with $|\alpha|<Q$ and $\sum_i\nu(\alpha_i)\le D_0=d+16h$. The number of candidates is at most $\binom{dr+D_0}{D_0}\le[e(1+r)]^{D_0}$, by representing the chosen bit positions by a multiset of size at most $D_0$. At each of $2^d$ centers require the constant and all prescribed zero coefficients in~\eqref{eq:digitproduct}. Shifts produce only submasks of the original bit positions, so the same list covers all constraints. Existence was just proved. Gaussian elimination, constructing the extension by testing binary polynomials, and expanding at most $r+D_0$ affine factors of length at most $r+1$ per candidate take $2^{O((d+s)\log(2+s))}$ bit operations.
+
+\mhead{Faster listing}
+Set $h=\lfloor s/(8C)\rfloor$ and $l=\min(d,\lfloor s/(8C\ell)\rfloor)$. Split the $d$ old slots into $l$ groups, of sizes $d_i\le2d/l$. Write $G_i$ for their individual products. For group $i$ use the preceding precision-$j$ formula $F_{i,j}$ with $m(j)=C(j+\ell)$ consecutive incoming positions. Write $F_{i,0}=0$. Form the difference between $F_{i,e+1}$ and $F_{i,e}$, padding the latter on the right by the extra incoming product. Denote it by $D_{i,e}$, using the same positions and masks on the common prefix. After substitution every term of $D_{i,e}$ omits at least $e$ of its $m(e+1)$ incoming bits. This follows by cancellation of the two identical leading products when $e>0$.
+
+Sum over $e_i\ge0$ with $\sum_i e_i<h$. For each such tuple allocate consecutive intervals in order, multiply the $D_{i,e_i}$, and multiply by all unused incoming bits. This fits because $C(h+l(1+\ell))\le s$. To verify the error bound, fix $e_1$. By induction the suffix can be replaced by the product of its old bits and \emph{all} remaining incoming bits, with error omitting at least $h-e_1$ of those positions. For an empty suffix this replacement is exact. The product with $D_{1,e_1}$ therefore omits at least $h$ positions in every error term. Now equal precisions have identical right padding, so summing over $e_1$ telescopes to $F_{1,h}$ times the remaining old factors and the remaining incoming product. This proves~\eqref{eq:li}.
+
+The $v$-degree is at most $d+16(h+l)$. The number of tuples is $2^{O(s)}$. With $m_i=m(e_i+1)$, concavity gives
+\[
+  \sum_i d_i\log(2+m_i)\le 2d\log(2+s/l).
+\]
+If $l<d$ then $s/l=O(\ell)$, and if $l=d$ the bound is $O(s\log(2+s))$. The remaining listing cost in the exponent is $O(\sum_i m_i\log(2+m_i))=O(s\log(2+s))$. This includes multiplying out all groups. The claimed time follows.
+\end{proof}
+
+\subsection{Evaluating a list with private selectors}
+
+\begin{proof}[Proof of Lemma~\ref{lem:product}]
+We give the reduction in detail because the ability to use arbitrary selectors and to skip zero entries is needed here. We follow the two-list evaluation method of~\cite[Proposition 9.2]{li} for two records. We use the identity over $\F_2$ on products of bits. Public scalars, the initial shares of selectors, and the linear combinations of channel outputs may lie in $K$. Fix an $\F_2$-basis of $K$ so that each element is a sum of $\kappa$ bits times public scalars. A product of $w$ field elements expands into at most $\kappa^w$ products of bits. We apply the first construction below only with $w=\lceil J^{3/2}\rceil$, so $\kappa=O_c(w)$ and $\kappa^w=2^{O_c(w\log(2w))}$. The products of bits use the prime-field identity unchanged.
+
+\emph{Processing a mixed term.}
+Call the two client-generated records $A$ and $B$. They contain indexed bits. In one step we have a product of $d$ bits $g$ from $A$ and $s$ bits $u$ from $B$, with a public scalar. Before any server sees an input word, the client prepares an independent uniform $b$ for every pair of available $A$-labels and original $B$-labels, adding $b$ to $A$ and $v=b+ug$ to $B$. Here each $b_{ji}$ and $v_{ji}$ occupies one bit. All pairs and all layers are allocated in public order. Occurrences of identical labels may share the corresponding pair, since the identity holds for all substitutions. Conditional on the earlier records and the selectors, the new $b$ array is uniform, and so is the new $v$ array separately. This preserves privacy of both individual records whenever the initial ones are private.
+
+Use Lemma~\ref{lem:boolprod} whenever $d\ge1$ and $s\ge16C\lceil\log(2d)\rceil$. Split the term into $P(u,v)$, evaluable by $B$ alone, and the residual $GU-P(u,b+ug^\top)$. To list the residual, expand the substitution symbolically, reducing powers of each Boolean variable to one occurrence. The bound~\eqref{eq:li} holds for every choice of old bits and pads. By uniqueness of Boolean multilinear representation, every coefficient of a higher $u$-degree vanishes as a function of these inputs. We may therefore drop all terms of $u$-degree above $s-\lfloor s/(8C)\rfloor$ even before identifying repeated labels. This leaves at most $(1-\eta)s$ incoming positions, where $\eta=1/(16C)$. The length of an old product is at most $d+O(s)$ since each $v$ factor contributes at most one $g$ or one pad bit. Listing the descendants takes $2^{O(d\log(2+\log(2d))+s\log(2+s))}$ operations. In particular expanding the $v$ factors costs only another $2^{O(d+s)}$. Products with no old bits exit to $B$ directly. A term with few remaining $B$-labels can be handled by $A$ with the product of those $B$-bits as a private client coefficient. The labels of those bits, in order and padded, specify a public output channel. The servers can sum into the same channel on every branch, without knowing the coefficient. There is a single $B$-only channel on which all its exits are added.
+
+\emph{A direct construction on $w$ letters.}
+Share every $\lambda_i(a)$ additively in $K$ between the two records with independent pads. For any specified word $z$, expanding the $w$ factors of the product of sums, then writing field entries by bits, produces $2^{O_c(w\log(2w))}$ mixed products. The expansion rule and the labels used depend only on $z$ and public data. Apply the preceding step repeatedly until the remaining incoming length is $O(\log(2w))$. Along each path the sum of incoming lengths is $O(w)$, so every old length is $O(w)$ and the threshold can always be chosen large enough. In $O(\log(2w))$ layers every term has terminated. Each layer increases record length by at most a factor $\pp_{c,\Sigma}(w+1)$ because the incoming labels stay on the original list. The total length of each record and the number of terminal channels are $2^{O_{c,\Sigma}(\log^2(2w))}$. The client produces the records and all decoder coefficients in this time. It need not enumerate expansion paths. Direct evaluation on a word takes at most $2^{O_{c,\Sigma}(w\log^2(2w))}$ by multiplying the listing bounds along paths. The resulting identity has form
+\[
+       \prod_{i=1}^w\lambda_i(z_i)=\sum_{a\in\{A,B\}}\sum_j
+                         e_{a,j} F_{a,j}(Q_a,z),
+\]
+where $Q_a$ is the corresponding record, $F_{a,j}$ is locally computable, and $e_{a,j}$ is known to the client.
+
+\emph{Short and long lists.}
+With this $w$, split the word into $L=\lceil m/w\rceil$ blocks, with constant-one padding. Apply the direct construction independently on each block, with public padding to fixed lengths. Share every decoder coefficient additively with fresh pads between the two records. Each block now has two short records of at most $b=2^{O_{c,\Sigma}((\log(2J))^2)}$ bits each. Individual privacy holds by uniformity of each additive share. For every possible block input, each record can tabulate its own local answer bits. The client can do this because it generated both records. These bits and the coefficient-share bits form the long lists. There are at most $L|\Sigma|^w\pp(b)$ labels up to a constant factor, hence $2^{O_{c,\Sigma}(w+J)}$ labels, and tabulation time is at most $2^{O_{c,\Sigma}(w\log^2(2w)+J)}=2^{O_{c,\Sigma}(J^2)}$. Each label depends on a single block record.
+
+Given one full word, multiply the $L$ block identities, expanding each coefficient into its two shares. Since $b$ can be taken at least $\kappa$, converting scalar factors to bits gives $2^{O_{c,\Sigma}(L\log(2b))}$ starting products with at most $2L$ bits on each side. Process them using the long incoming list for $O(\log(2b))$ layers, pausing whenever the incoming length is at most $L/b$. This threshold exceeds any fixed multiple of $J$ for large $m$. Old length stays $O(L)$ by the geometric decrease.
+
+At the pause, at most $L/b$ blocks supply the surviving incoming bits. For each such block the product of the selected bits is a public function of its $b$-bit short record, given the label indices. Extend that function by zero on malformed strings if needed. Expand it by summing over hypothetical short strings, multiplying the value on the string by its equality indicator. The latter is a product of bits or complements of the actual short record. No hypothetical string is sent. The combined expansion across those blocks uses at most $2^L$ choices and at most $L$ incoming short literals per term. Tabulating a required function costs at most $2^b\,2^{O_{c,\Sigma}(w\log^2(2w)+J)}$ per block. Its logarithm is $o(m)$ because $b=2^{o(J)}=m^{o(1)}$. This expansion uses server time only. The client prepares both arrays of masks from the actual records without any hypothetical tabulation.
+
+Finish with $O(J)$ layers on the short incoming labels (including complements), and terminate at incoming length $O(J)$. There are at most $2Lb$ possible short labels and the logarithm of their count is $O_{c,\Sigma}(J)$. The final client coefficients and output channels therefore cost $2^{O_{c,\Sigma}(J^2)}$. The log of the total number of pads is at most
+\[
+     O_{c,\Sigma}\big((w+J)\log(2b)+J^2\big)=O_{c,\Sigma}(J^2).
+\]
+All long labels are local functions of the initial short records, and the fresh pair masks preserve privacy throughout the two lists.
+
+\emph{Running time.}
+There are $O(J)$ steps on a path, each old length is $O(L)$ and the sum of the incoming lengths over both lists is $O(L)$. With $L=O(m/J^{3/2})$, the logarithm of the product of the listing bounds is
+$O(LJ\log(2+J)+L\log(2+L))=o(m)$.
+The starting expansion, switch and terminal enumeration also have logarithmic cost $o(m)$. The branching bounds can be multiplied along a maximal-cost path, or applied inductively to the largest remaining subtree. The same public layer schedule serves all paths. A path that pauses early waits for the scheduled switch, retaining all earlier labels. Indexing a label or channel and accumulating one field output have cost at most $2^{O_{c,\Sigma}(J^2)}=2^{o(m)}$, even by scanning the record. For bounded $m$ the two parties can send the coefficient array after adding repeated words, using constant overhead and a constant cost per pair. All labels and channel choices in this expansion are public functions of the word and of formal expansion indices. Each party can therefore sum its terms on a unit word using its own record. Multiplying those channel outputs by $c_z$ and summing only over listed words proves the claim.
+\end{proof}
+
+\subsection{Applying the product protocol without enumerating orders}
+Use an additive construction from Sections~\ref{sec:curves}--\ref{sec:additive} or Appendices~\ref{sec:minors}--\ref{sec:constant}. Give each physical server a second copy, with the same table and the same masked query. For a fixed block and label $z$, the decoder in Section~\ref{sec:flag}, Lemma~\ref{lem:stages} or Appendices~\ref{sec:minors}--\ref{sec:constant} computes a polynomial of the form
+\begin{equation}\label{eq:decoderproduct}
+    H(\mathbf Z)=\sum_{y\in\mathcal P} f(x(z)+y)
+                          \prod_{i=1}^m L_i(y_i;\mathbf Z).
+\end{equation}
+Here $\mathbf Z$ includes the Taylor variable and the marker variables, $L_i$ is the local factor before truncation, and $\mathcal P$ is the allowed offset list. The list can be restricted in advance because omitted addresses have zero contribution \emph{after} truncation. We keep the entire polynomial on this restricted list until the client has recovered its coefficients. For example, in Section~\ref{sec:flag} the two individual degrees are at most $(q-1)m$ and $2um$.
+
+There is a constant number of variables and each degree is $O_q(m)$. Choose a binary extension field $K$ of $\F_q$ with more elements than the maximum individual degree and with $\log|K|=O_q(\log(2m))$. One can take the least adequate extension degree and find a defining polynomial by exhaustive search in $\pp_q(m)$ time. Evaluate~\eqref{eq:decoderproduct} on an interpolation grid in $K$, with one more point than the degree bound per variable. This uses only $\pp_q(m)$ evaluations.
+
+For each grid point $\xi$, invoke Lemma~\ref{lem:product} with alphabet $\F_q$, public word indices $y\in\mathcal P$, common coefficients $c_y=f(x(z)+y)$ and private selectors $\lambda_i(a)=L_i(a;\xi)$. Each pair can enumerate this list from its outer query. The servers can reread the same values for each grid point. All raw tails are returned as before, and no database-dependent auxiliary information is stored. The client recovers $H(\xi)$ for every $\xi$ and interpolates $H$. Only then does the client discard coefficients beyond the caps and set the markers to one. This order of operations preserves the cancellations used in these decoders. No list of addresses or order assignments is needed at the client.
+
+Use fresh inner random tapes at every grid point. Conditional on the entire outer message seen by any one server, the law of each new message is independent of the selectors by Lemma~\ref{lem:product}. In particular it is independent of the hidden slopes. For additive blocks the list depends only on the public parameters in offset coordinates. The number, dimensions and order of all calls are public. Averaging over the other outer randomness therefore gives the same joint law at this server for every index. Hence the joint view at that server remains private. All calls can be sent at once.
+
+\begin{proof}[Proof of Theorem~\ref{thm:comm}]
+The grid size is polynomial in $\log n$ for fixed parameters. The per-read work factor $2^{o(m)}$ is $n^{o(1)}$, and all polynomial factors and all additive overhead fit into the slack of any strict work exponent. Choose the exponent from Section~\ref{sec:curves} below $\eps$. Duplication preserves the per-server storage bound. The number of blocks and symbol requests is polynomial in $\log n$, and the communication and client time are $2^{O_\eps((\log\log n)^2)}$ in total.
+\end{proof}
+
+\section{Verification and limitations}\label{sec:testing}
+\subsection{A bit-level theorem for arbitrarily small probe exponents}\label{sec:bitslean}
+The simplest way to check the qualitative result is to use just one scale of the subfield construction. This costs more servers than Theorem~\ref{thm:main}. It gives the shorter of the two end-to-end bit-probe proofs checked in Lean.
+
+\begin{theorem}[Single scale]\label{thm:bitslean}
+For every positive integer $t$ set
+\[
+        u=2t^3,\qquad q=2^u,\qquad s=2q(q-1),\qquad
+        n_0=u q^{2(tq)^2}.
+\]
+For every $n\ge n_0$ there is a one-round, perfectly correct, one-server-private PIR protocol on $n$ bits with $s$ servers. Each server stores at most $n$ bits and returns raw bits at nonadaptive addresses. The tape and each query take at most $\log n$ bits. For the number $B$ of bits probed at \emph{any} one server on \emph{any} message,
+\[
+                                B^t\le u^t n^{17}.
+\]
+\end{theorem}
+\begin{proof}
+Put $h=t^2$, $b=2h$, $Q=2^b$ and use the field $\F_q$ which has degree $t$ over $\F_Q$. Apply Lemma~\ref{lem:finitefilter} below with $A=t$. The inequalities $2^h t<Q-1$ and $2^h t(t-1)<Q-1$ follow from $t,t(t-1)\le h$ and $h+1\le 2^h$. For $1\le a\le t$ we obtain approximations $S_a$ on a common set $Y$ of at most $2^{4t^2}$ offsets. Each $E_a=\mathsf D_a-S_a$ has rank at most $3qu^2/(h+1)^4\le12q/t^2$. The common kernel $K$ thus has codimension at most $12q/t$.
+
+Take a basis of $K$ and extend it to a basis of $V$. At length $m$ allow words using at most $\lfloor13m/t\rfloor$ letters from the complement. A uniform word has expected count at most $12m/t$ and variance at most $m$. Thus for positive $m$ the relative loss in dimension is at most $t^2/m$ by Chebyshev. In particular at least $q^m/2$ independent symbols fit if $m\ge2(tq)^2$. The formal proof uses the weaker loss bound $(tq)^2/m$ by imposing dual row constraints as in Theorem \texttt{DEPIR.Stage.joint}. Both spaces have the required vanishing property. In the basis description, whenever more than $\lfloor13m/t\rfloor$ factors are errors, at least one acts on a letter in $K$.
+
+Use $q-1$ labels and recover through order $m$. In each term of~\eqref{eq:stageprod} split the positive orders at most $t$ into $S_a+E_a$. Discard products exceeding the error limit. Use dense weights for orders greater than $t$, which occur at most $m/t$ times. Every required offset vector therefore has at most $\lfloor14m/t\rfloor$ entries outside $Y\cup\{0\}$. If $P$ is the number of vectors permitted by this rule then
+\[
+ \begin{aligned}
+ P &\le q^{\lfloor14m/t\rfloor}\big(|Y|+2\big)^m\\
+   &\le q^{\lfloor14m/t\rfloor} 2^{6t^2m},
+       & P^t &\le q^{17m}.
+ \end{aligned}
+\]
+For the first inequality, sum over the choices of expensive coordinates, using at most $q^{\lfloor14m/t\rfloor}$ choices there, and apply the binomial theorem. Hermite interpolation gives the requested value since $(q-1)(m+1)>(q-1)m$.
+
+Choose the largest $m$ with $u q^m\le n$. Then $m\ge2(tq)^2$ and $n< u q^{m+1}$. Use $2q$ separate groups of $q-1$ servers. The capacity in bits is at least $2q\,u\,q^m/2>n$. Each server stores just one $q^m$-symbol block. Assign the $n$ bits to triples consisting of a group, an information position and a bit within a field symbol. Send the same masked request for that information position to each group and read the desired bit from the reconstruction in the desired group. For every single server the query is uniform, since each nonzero label permutes the masks. The tape and one message have $um\le\log n$ bits. Finally $B^t\le u^t P^t\le u^t n^{17}$.
+\end{proof}
+
+\mhead{Formal scope}
+The file \texttt{lean/BitTheorem.lean} contains the Lean 4 theorems \nolinkurl{DEPIR.Single.bit_protocol} and \nolinkurl{DEPIR.Single.arbitrary}. They construct the scheme in \texttt{lean/BitModel.lean} with no field hypothesis left to supply. The latter theorem specializes to $t=17k$ for any positive integer $k$. Thus the number of servers is fixed before $n$ is chosen and $B\le u n^{1/k}$. Correctness quantifies over all databases, all indices and all tapes. The decoder's only database-dependent inputs are the bits at the queried addresses. This imposes no secrecy requirement on other database bits. Privacy is an explicit permutation coupling. The formalization uses classical choice and establishes existence in the bit-probe model.
+
+\mhead{Time bounds for this version}
+These use the written algorithms. The one-kernel basis makes the allowed words a downset. Interpolation and point selection use the permuted matrix and suffix counts as in Section~\ref{sec:flag}. One marker for the total error count and one for Taylor order suffice. Generating feasible prefixes and computing weights take polynomial time in $m$ per read for fixed $t$. Thus preprocessing takes $O_t(n\pl n)$ time, total upload is $O_t(\log n)$ and online work is at most $n^{17/t+o(1)}$. The fixed number of groups affects only the constants. Taking $t>17/\eps$ already yields the arbitrary-$\eps$ result.
+
+\subsection{A machine-checked bound on the number of servers}\label{sec:multilean}
+One can get the full quadratic dependence of $\log s$ on the reciprocal probe exponent by a modification of the staged decoder in Section~\ref{sec:rank}. This argument uses just the fourth moment and integer inequalities. It is separate from the one-marker algorithm of Section~\ref{sec:flag}.
+
+\begin{theorem}[Dyadic scales]\label{thm:dyadic}
+For $t=2^L$, $L\ge0$, put
+\[
+          u=8t^2,\qquad q=2^u,\qquad s=2q(q-1),\qquad
+          n_0=u q^{2(tq)^2}.
+\]
+All conclusions of Theorem~\ref{thm:bitslean} hold with these parameters, including $B^t\le u^t n^{17}$. In particular, for every positive integer $k$ there are fixed $s,u,n_0$ such that for all $n\ge n_0$,
+\[
+  s\le 2^{1+18496k^2},\qquad u\le9248k^2,\qquad B^k\le u^k n .
+\]
+\end{theorem}
+\begin{proof}
+For $0\le l<L$ choose $h_l=4t\,2^l$, $b_l=2h_l$, extension degree $t/2^l$, and approximate all positive orders up to $A_l=4^l$ on a common set $Y_l$ of shifts. Indeed $b_l(t/2^l)=u$, and $A_l(t/2^l)=t\,2^l\le h_l$. Thus the two strict numerical hypotheses of Lemma~\ref{lem:finitefilter} hold as in the single-scale proof. For $d_l=16t\,2^l$ we have $|Y_l|\le 2^{d_l}$ and
+\[
+   \frac{\operatorname{rank} E_{a,l}}{q}
+     \le \frac{3u^2}{(h_l+1)^4}\le \frac{1}{16^l}.
+\]
+Let $U_l$ be the span of the rows of \emph{all} these errors at level $l$. Its dimension is at most $q/4^l$.
+
+Choose a table space on which any tensor product containing more than $2m/4^l$ rows in $U_l$ vanishes, simultaneously for all $l$. The other rows may be arbitrary. A basis adapted to the annihilator of $U_l$ gives this condition by restricting the count of exceptional letters. The mean count is at most $m/4^l$, the variance is at most $m$, and the slack is at least $m/q$. Intersecting the $L$ spaces thus loses at most a fraction $L q^2/m\le (tq)^2/m$ of the dimension. This is the estimate used by the formal proof.
+
+At each level use zero as the approximation at positive orders above $A_l$, and the identity at order zero. At level $L$ use the exact dense formulas. In the staged expansion, discard terms if more than $3m/4^l$ positions pass beyond stage $l$. Among them at most $m/4^l$ can have order above $A_l$ since the total order is at most $m$. Every other such position contributes an error row in $U_l$ or the zero row. Thus these deletions preserve the whole contraction, by the argument of Lemma~\ref{lem:stages}. In particular this test uses a \emph{single count per stage} for all orders together.
+
+Let $d_L=16t\,2^L$. Charge zero and the shifts in $Y_0$ the initial price $d_0$. Charge each other shift the price of the first level where it occurs, with level $L$ as fallback. This also defines the prices when $L=0$, as then all shifts use the fallback. The number of coordinates outside $\{0\}\cup\bigcup_{j\le l}Y_j$ is at most $3m/4^l$. Since $d_{l+1}-d_l=d_l$, the total price is at most
+\[
+       16tm+\sum_{l=0}^{L-1}16t\,2^l\,\frac{3m}{4^l}
+                 \le112tm .
+\]
+The sum of $2^{-\mathrm{price}}$ over the alphabet is at most $L+2\le 2^{2t}$, using $q\le 2^{d_L}$ for the fallback. Thus there are at most $2^{114tm}$ offsets. Raising to power $t$ gives at most $q^{17m}$ since $114t^2\le17u$. The rest of the argument, including the choice of $m$, the queries and packing, is unchanged from Theorem~\ref{thm:bitslean}.
+
+Take the first power of two strictly above $17k$. Then $17k<t\le34k$, giving the displayed bounds. For the probe estimate, raise $B^t\le u^t n^{17}$ to the $k$th power and use $17k\le t$.
+\end{proof}
+
+\begin{corollary}[All positive lengths]\label{cor:alllengths}
+Given a positive integer $k$, fix integers $s,w,N,t$ independent of $n$ with
+\[
+  2\le s\le2^{1+18496k^2},\qquad
+  1\le w\le9248k^2,\qquad N>0,\qquad t>17k
+\]
+as in the proof below. For every $n\ge1$, put $C=w$ if $n\ge N$ and $C=N$ otherwise.
+There is a protocol with the correctness, privacy, storage, tape and query guarantees of Theorem~\ref{thm:bitslean}. On any tuple of messages, writing $B_i$ for the number of bits returned by server $i$,
+\[
+ B_i^t\le C^t n^{17},\qquad B_i^k\le C^k n,\qquad
+ \Big(\sum_{i=1}^s B_i\Big)^k\le (sC)^k n .
+\]
+\end{corollary}
+\begin{proof}
+Use the power $t$ just chosen, $s=2q(q-1)$, $w=u$ and $N=n_0$ from Theorem~\ref{thm:dyadic}. Below $N$, every server stores and returns the whole database on the unique empty query. The tape is empty, so the guarantee also holds at $n=1$. In either case the sum is at most $s$ times its largest summand.
+\end{proof}
+
+\begin{corollary}[Real exponents and total communication]\label{cor:epsilon}
+Let $\eps>0$ be real and put $k=\lceil 1/\eps\rceil$. There are fixed positive integers $s,C,t$ with $2\le s\le 2^{1+18496k^2}$ and $t>17k$ that work for every $n\ge1$. With the same bit-probe guarantees, the tape and each message from the client take $b\le\lfloor\log_2 n\rfloor$ bits. For any tuple of messages,
+\[
+      B_i^t\le C^t n^{17},\qquad B_i\le C n^\eps,\qquad
+      sb+\sum_{i=1}^s B_i\le s(k+C)n^\eps .
+\]
+\end{corollary}
+\begin{proof}
+In Corollary~\ref{cor:alllengths} enlarge the coefficient to $C=\max(w,N)$ for all lengths. Since $k\eps\ge1$, the probe bound follows by taking $k$th roots. For the upload, write $j=\lfloor b/k\rfloor$. Then $b<k(j+1)\le k2^j$, hence $b^k\le k^k2^b\le k^k n$. Add the two bounds.
+\end{proof}
+
+\mhead{Formal scope and time}
+Theorems \nolinkurl{DEPIR.Multi.bit_protocol} and \nolinkurl{DEPIR.Multi.arbitrary} verify the dyadic bounds, including the address restriction, tensor contractions and Hermite step. Corollaries~\ref{cor:alllengths} and~\ref{cor:epsilon} are \nolinkurl{DEPIR.Multi.all_lengths} and \nolinkurl{DEPIR.Multi.epsilon}, respectively. The file \texttt{Consequences.lean} checks that tapes are equivalent to strings of fair bits and that the number of tapes giving any specified local observation is independent of the index. It proves that the joint storage map is injective, the total number of cells lies between $n$ and $sn$, and every index and tape require at least one read somewhere. The formal choices of information points and decoders are nonconstructive.
+
+
+For efficient encoding at fixed $t$ the grouping argument of Lemma~\ref{lem:intersect} works with one subspace per level. Use slack $1/q$ and omit the total degree restriction. At most $m/4^l + m/q \le 2m/4^l$ exceptional factors are allowed for each $l$. Marking a branch at every stage it passes gives a polynomial-time computation in $m$ per probe since $L$ is fixed. For all sufficiently large $n$ this grouped algorithm with Proposition~\ref{prop:pack} gives the $O(1/\sqrt{\log s})$ order in Theorem~\ref{thm:main}. Its grouping can change the finite cutoff. The explicit leading constant requires Appendix~\ref{sec:constant}. Section~\ref{sec:flag} gives better uniformity when the field grows with the database.
+
+
+\subsection{Other checked components}\label{sec:otherchecks}
+
+\mhead{A separate machine-checked block below one half}
+The Lean development also checks a multiplicative example in \texttt{lean/Protocol.lean} and \texttt{lean/Rate.lean}. With $q=2^{14}$, $N=16383=127\cdot129$, take the construction of Section~\ref{sec:finite} with
+\[
+   D=8192m,\qquad B=\lfloor 1001m/4000\rfloor,\qquad
+   R=\lfloor(8194m)/16383\rfloor .
+\]
+For every dimension $m$, \nolinkurl{DEPIR.Example14.concrete} instantiates the field of size $2^{14}$ and gives an injection of the $|\I|$ data positions into the grid and a fixed encoding map. The constant word of exponent $8192$ witnesses $|\I|>0$. For every database, target and mask, the client returns the requested symbol from the permitted replies. The client is specified by choosing a polynomial consistent with the observed jets and using uniqueness. The privacy theorem gives an explicit permutation coupling the uniform masks for any two target points and any one nonzero label. Further theorems give the following bounds for the set $\mathcal P$ of permitted positions at every node.
+\begin{equation}\label{eq:lean}
+    m(N^m-|\I|)\le 2N^2 N^m,\qquad
+    |\mathcal P|^{10000}\le N^{4999m}.
+\end{equation}
+
+For a short numerical check of the second inequality, the formal proof bounds the number of exceptional letters by $4096$, and uses $u=1/8$ and $v=1/64$ in Section~\ref{sec:finite}. Thus $Z=509/256$. The integer comparisons $509^{128}\le 2^{1151}$ and $2^{3583}\le 16383^{256}$ suffice. Indeed $R\le 2001m/4000$ and $B\le1001m/4000$, so
+\[
+  |\mathcal P|^{256}\le 2^{254m+256(9R+6B)},\qquad
+  \frac{254+256(9\cdot2001+6\cdot1001)/4000}{3583}<0.49985.
+\]
+This leaves room for the polynomial factors in $m$ in the $0.4999$ example. The sharper $0.499472$ estimate has different caps and is certified separately.
+
+\mhead{Formal checks of the additive construction}
+In addition to the bit-level results, the theorem \texttt{DEPIR.Stage.common\_space} starts with arbitrary local error matrices $E_{a,l}$, an arbitrary prior subspace $T$ (such as the degree restriction), and a positive integer $M$. If $J$ is the set of orders and there are $L$ levels, it constructs a common subspace $W\subseteq T$ with
+\[
+    m(\dim T-\dim W)\le |J| L q^m (Mq)^2 .
+\]
+It proves the staged decoding identity on that space for caps $\lfloor m(\operatorname{rank} E_{a,l}/q+1/(Mq))\rfloor$, assuming the specified row differences and supports. Its proof uses bases adapted to the row spaces, a union bound on codimension and a second-moment estimate.  Theorem \texttt{DEPIR.Stage.capped} proves exact staged truncation with an arbitrary number of levels assuming the stated annihilation and support properties. It groups the expanded terms by the first levels of their branch indices, so that an invalid group sums to zero before its finer choices are separated.
+
+The next lemma gives the finite version used in both bit-probe proofs. It keeps one extra base-$Q$ digit in place of the cyclic rotation in Lemma~\ref{lem:cyclic}.
+
+\begin{lemma}[Finite subfield filter]\label{lem:finitefilter}
+Let $b,t,h,A$ be nonnegative integers with $t\ge1$, $h\le b$, $Q=2^b>2$,
+$2^h A<Q-1$ and $2^h A(t-1)<Q-1$. Set $u=bt$ and $q=2^u$.
+There is a common $Y\subseteq\F_q$ with $|Y|\le (Q-1)^2$ such that for each $1\le a\le A$ there are weights $c_y$ satisfying
+\[
+ \sum_{y\in Y} c_y y^j = {\bf1}_{j=a}
+ \quad(0\le j<q,\ \nu(j)\le h),\qquad
+ (h+1)^4\operatorname{rank} E_a \le 3u^2 q,\quad
+ E_a=\mathsf D_a-\sum_{y\in Y} c_y\mathsf T_y .
+\]
+Every nonzero entry $(r,k)$ of $E_a$ in the monomial basis satisfies $\nu(r)+h<\nu(k)$.
+\end{lemma}
+\begin{proof}
+Use $\tau,P,P_i$ from the proof of Lemma~\ref{lem:moore}, now also writing $P_t=P_0$. Use~\eqref{eq:filter} at $\theta_c=P(c)^{2^h}$ for every $c\in\F_Q^\times$. The offsets $w\theta_c$ are independent of $a$. For a surviving $j$ with $\nu(j)\le h$ we have $j\equiv a\bmod(Q-1)$ and $j>0$. Write $2^h j=\sum_{i=0}^t k_i Q^i$ with $0\le k_i<Q$. Put $D'=\sum_i k_i$.
+
+To bound the digit sum, define $W_b(x)=\nu(x\bmod Q)+\lfloor x/Q\rfloor$. Then $W_b(x+y)\le W_b(x)+W_b(y)$ since each carry in the low $b$ places replaces two units by one, also counting a carry out of those places as one unit. Thus $W_b(D')\le\sum_i\nu(k_i)=\nu(j)\le h$. Since $D'\equiv 2^h a\bmod(Q-1)$ and $0<2^h a<Q-1$, write $D'=2^h a+(Q-1)z$ with $z\ge0$. If $z\ge1$ then
+\[
+ h+z\le \nu(2^h a-1)+z=W_b(D'+z-1)
+ \le W_b(D')+W_b(z-1)\le h+z-1.
+\]
+Here $W_b(x)\le x$ for any nonnegative integer $x$. Hence $D'=2^h a$.
+
+The polynomial $\prod_{i=0}^t P_i(C)^{k_i}$ represents $\theta_c^j$ at $C=c$ and has degree at most $(t-1)2^h a<Q-1$. Interpolate from the $Q-1$ nonzero nodes and evaluate at $\tau$. The value vanishes unless only digits $0,t$ can be nonzero. In that case $2^h\mid k_0$ since $h\le b$, and $k_t<2^h$ since $j<q$. Their sum is $2^h a$, so $k_t=0$ and $j=a$. Conversely $j=a$ yields the value one. Combining the line weights with these interpolation weights and collecting repeated offsets proves the moment identity.
+
+The binomial argument of Lemma~\ref{lem:moore} gives the strict weight drop. Columns with $2\nu(k)\le u+h$ land in the span of rows with $2\nu(r)\le u-h-2$. The combined count of these rows and the remaining columns is at most the number of indices with $|2\nu(k)-u|\ge h+1$. For a uniformly random index, $2\nu(k)-u$ is a sum of $u$ independent fair signs. Its fourth moment is $u+6\binom{u}{2}=3u^2-2u$ since only even multiplicities contribute. This proves the rank bound.
+\end{proof}
+
+\mhead{Scope of verification}
+Lemma~\ref{lem:finitefilter} is \nolinkurl{DEPIR.Binary.finite_filter}. The formal operator is specified by its monomial entries. The finite fourth-moment estimate suffices for the bit-probe results. The sharper exponential tail in Lemma~\ref{lem:moore} uses the written proof.
+
+The package also checks the storage inequality and joint message coupling for the extra-server construction, the suffix-count recurrence and unranking step, and interpolation on a downset given a triangular factorization. For Appendices~\ref{sec:minors} and~\ref{sec:constant} it checks the determinant bounds given respectively a bound on minors and bounds on entry degrees. These are component lemmas. The assembly with $16{,}384$ physical servers, the algorithms and time bounds, growing server counts, collusions, numerical certificates and the short-reply construction rely on the written arguments or separate computations. The accompanying Lean guide maps each result to the statements checked by the kernel. The axiom audit uses only propositional extensionality, classical choice and quotient soundness.
+
+
+\mhead{Executable checks}
+The accompanying standard-library Python checks are independent of Lean. They include the logarithm bounds, field arithmetic, rank computations, subfield curves and the alternative lifts of Appendix~\ref{sec:large}. A two-stage test constructs a $185$-dimensional space in a $256$-entry table over $\F_{16}$, retrieves $108$ symbols from masked queries and checks $1{,}080$ jets against direct expansion. A separate prime-field implementation checks $3{,}332$ exhaustive target--mask pairs, $14{,}304$ monomial jets and $64$ further retrievals forcing a zero coordinate. The encoding tests compare $112$ interpolation cases and verify $392$ couplings of physical-server messages. A seven-server demo retrieves individual bits from packed tables and raw tails.
+
+A test of Section~\ref{sec:flag} constructs three small instances with adjusted prices over $\F_{16}$. It checks the nested kernels, restricted triangular inverses, $126$ full retrievals and $1{,}890$ jets. As a negative control, retaining the unrestricted weights on just the permitted addresses gives incorrect answers in each configuration. The price truncation of whole operator products is necessary for this decoder.
+
+For Section~\ref{sec:compress}, \texttt{test\_product.py} solves small instances of~\eqref{eq:digitproduct} directly, checks the homogenized formulas and the ordering of their intervals, and exhausts $1{,}048{,}576$ selector--tape pairs for a four-bit product with two individually uniform records. Omitting the right padding breaks the degree bound in $2{,}560$ of $4{,}096$ composition cases. These small instances test the identities with shorter intervals than the general proof requires. They do not simulate the full asymptotic recursion. A separate test takes the product subroutine's exact input-output identity as given. It checks the interpolation step on four small configurations over $\F_{16}$ using $6{,}840$ evaluations in $\F_{256}$. All $72$ reconstructed jets agree with direct expansion. Omitting the price cutoff causes $39$ wrong results. This check does not implement the private product subroutine.
+
+An independent C++ check builds all ten $4096$ by $4096$ error matrices for the two finite additive constructions directly on point values. The row of $\mathsf D_1$ at $x$ has coefficient $1/y$ at $x+y$ for $y\ne0$ and zero at $x$, by differentiating the grid Lagrange polynomials $1-(X-x-y)^{q-1}$. Direct elimination returns all six ranks in Table~\ref{tab:rank} for that field and all four in Section~\ref{sec:projective}.
+
+
+\mhead{Limitations}
+The constants hidden in the concentration slack and the inner group size $b_0$ can be very large. All numerical exponents are asymptotic. We have no practical crossover estimate. The results leave open what exponents can be attained with linear storage at two or three servers. For each $\eps$ the number of servers is fixed before taking $n$ large. The theorem does not give a single fixed server count with $n^{o(1)}$ work.
+
+\mhead{Use of AI and verification}
+OpenAI Codex contributed the constructions, derivations, proof drafts, exposition, Lean formalization and executable checks under the author's direction. It also performed a further audit of the proofs and statements. The author supplied the comparison of the two versions of~\cite{modular}. The kernel checks establish the formal statements described above. Finite tests and AI review do not constitute independent peer review.
+
+\appendix
+\section{Many factors and nonnegative lifts}\label{sec:large}
+This appendix extends the multiplicative construction to a vanishing exponent by another route. Its bound as a function of $s$ is $O(\sqrt{\log\log s/\log s})$. It works over prime fields, and the basic existence statement also has an elementary binary-field proof. The freedom to change the exponents while leaving the stored table unchanged gives a useful tradeoff. A larger exponent uses more orders of differentiation on the line. It can also make each order much cheaper to evaluate. We balance the two costs.
+
+\subsection{Digits and address weights}
+Let $d$ be a sufficiently large fixed integer and let $n_1,\ldots,n_d$ be pairwise coprime integers $\ge2$. Set $N=\prod_i n_i$, $M=\max_i n_i$, choose a prime power $q\equiv1\bmod N$, and use $s_0=q-1$ labels, $E=(q-1)/N$. We will take $\log N=\Theta(d\log M)$ and $\log M\ge\log d$. Describe $k\in\intr{N}$ by its unique digits $a_i\in\intr{n_i}$ satisfying
+\begin{equation}\label{eq:crt}
+   W(k)=\sum_{i=1}^d a_i\,N/n_i,\qquad W(k)\equiv k\pmod N.
+\end{equation}
+Reducing modulo $n_i$ recovers each $a_i$. For uniform $k$ the digits are independent and uniform. Each element of $H$ is a unique product of elements of the subgroups of orders $n_i$. Give it weight equal to the number of nonidentity components. Thus $P=d$ and
+\[
+               Z_w(v)=\prod_i(1+(n_i-1)v).
+\]
+A function of just the digits in $S\subseteq\{1,\ldots,d\}$ is periodic in $k$ with period $\prod_{i\in S}n_i$. Its Fourier support lies in the subgroup with nonidentity components only in $S$. In particular, any sum of functions of at most $a$ digits each has Fourier support at weights at most $a$.
+
+\mhead{A simpler proof that the exponent tends to zero}
+Write $W/N=V$ and let $c=\lfloor\E V-\sqrt{d\ln d}\rfloor$. Use $\lambda=W-cN$ when this is nonnegative, and $\lambda=k$ otherwise. The exceptional case occurs on at most $d^{-2}$ of the letters by Hoeffding. The expected normalized degree $\E(\lambda/N)$ is $O(\sqrt{d\ln d})$. Use the ordinary multiplier $\binom{E(W-cN)}{j}$, defined for negative integers by the formal expansion of $(1+T)^{E(W-cN)}$. It is a sum of functions on at most $j$ digits each by multiplying the $d$ digit factors and a constant factor. The correction costs at most $d$, so give it marker degree $d$ on the exceptional set. More precisely take $A_{j,d}=M_j-A_{j,0}$ and $\eta=d$ times the exceptional indicator. Then $\E\eta\le1/d$. The counting argument below already gives $O(\sqrt{\log d/d})$ as a work exponent. We improve it by replacing the constant subtraction $c$ with an integer that depends on several bit counts.
+
+\subsection{The sharper lift}
+Take $L=\lceil\log d\rceil$. Write $b_{i,1},\ldots,b_{i,L}$ for the first $L$ binary fractional digits of $a_i/n_i$, obtained by truncation. Put $S_j=\sum_i b_{i,j}$ and $\mu_j=\E S_j$. We have
+\begin{equation}\label{eq:planes}
+     0\le V-\sum_{j=1}^L 2^{-j}S_j<d\,2^{-L}\le1.
+\end{equation}
+Each $S_j$ is a sum of $d$ independent bits. No independence between different planes $j$ is needed. Define
+\begin{equation}\label{eq:lift}
+ \begin{split}
+ t_j&=\max\{0,\lfloor\mu_j-j\sqrt d\rfloor\},\qquad
+ C_j(s)=\min\{s,t_j\},\\
+ c(k)&=\left\lfloor\sum_{j=1}^L 2^{-j} C_j(S_j)\right\rfloor,\qquad
+ \lambda(k)=W(k)-N c(k).
+ \end{split}
+\end{equation}
+The clipped sum only subtracts an integer that is known to fit. Equations~\eqref{eq:planes} and~\eqref{eq:lift} give $\lambda(k)\ge0$ and $\lambda(k)\equiv k\bmod N$. Usually the clipped counts equal their public upper limits. We will have to pay extra only when a count is far from its mean.
+
+For each $j$, order $0,\ldots,d$ by increasing distance from $\mu_j$, breaking ties towards the smaller integer. Let $r_j(s)$ be the zero-based ordinal in this order. It satisfies $r_j(s)\le 2|s-\mu_j|+1$. Set
+\begin{equation}\label{eq:eta}
+      \eta(k)=\sum_{j=1}^L r_j(S_j)\,
+           {\bf1}_{\{|S_j-\mu_j|>j\sqrt d\}} .
+\end{equation}
+
+\begin{lemma}[Mean costs]\label{lem:cost}
+For the uniform distribution on the $N$ letters,
+$\E(\lambda/N)=O(\sqrt d)$ and $\E\eta=O(\sqrt d)$, with absolute constants.
+\end{lemma}
+\begin{proof}
+The variance of $S_j$ is at most $d/4$, and
+\[
+  \frac{\lambda}{N}
+  \le 2+\sum_{j=1}^L2^{-j}\big(S_j-C_j(S_j)\big)
+  \le 2+\sum_{j=1}^L2^{-j} \big(|S_j-\mu_j|+j\sqrt d+1\big).
+\]
+Taking expectations proves the first claim. For the second, Hoeffding gives
+$\Pr[|S_j-\mu_j|>j\sqrt d]\le2\exp(-2j^2)$. By Cauchy--Schwarz, the $j$th summand in~\eqref{eq:eta} has expectation $O(\sqrt d\,e^{-j^2})$. Summing this convergent series proves the claim.
+\end{proof}
+
+\subsection{A marked expansion valid in every characteristic}
+We use binomial coefficients of any integer $a$ in the sense of coefficients of $(1+T)^a$ in $\Z[[T]]$. They are reduced to the field only after taking integer coefficients. This convention also handles orders larger than the characteristic.
+
+\begin{lemma}[Interpolation of the clipped counts]\label{lem:carry}
+Every function of $c(k)$ with values in $\F_q$ admits a polynomial in the marker $U$ with the following properties. At $U=1$ it equals the given function. Its coefficient of $U^h$ is a sum of functions of at most $h$ CRT digits each. At any given $k$ its degree in $U$ is at most $\eta(k)$.
+\end{lemma}
+\begin{proof}
+For plane $j$ the first $r$ values in the prescribed order form a consecutive interval. Write $a_{j,r}$ for its lower endpoint when $r>0$. Use
+\[
+    B_{j,0}(s)=1,\qquad B_{j,r}(s)=\binom{s-a_{j,r}}{r}\quad(1\le r\le d).
+\]
+The latter function vanishes on the first $r$ entries. At the next entry it is either $1$ or $(-1)^r$, according as the new entry lies just above or just below that interval. Thus these functions give a triangular interpolation basis with invertible diagonal in every characteristic.
+
+Interpolate the desired function of the count tuple $(S_1,\ldots,S_L)$ in the product of these bases. Such a function is defined on the entire box $\{0,\ldots,d\}^L$ by~\eqref{eq:lift}. Multiply each basis product $\prod_j B_{j,r'_j}$ by $U^{\sum_j r'_j}$. For fixed other counts the function is constant in plane $j$ on the initial segment $|s-\mu_j|\le j\sqrt d$, since $C_j(s)=t_j$ there. Hence the interpolation coefficients for nonzero ordinals in this segment vanish. This also holds in the full product expansion, as can be seen by interpolating first in variable $j$. At a given $S_j$ every basis term of ordinal greater than $r_j(S_j)$ vanishes. These two facts bound the surviving total ordinal by~\eqref{eq:eta}.
+
+Finally, $\binom{S_j-a_{j,r}}{r}$ is the coefficient of $T^r$ in
+\[
+ (1+T)^{-a_{j,r}}\prod_{i=1}^d(1+b_{i,j}T).
+\]
+Each term involves at most $r$ digit positions. Multiplying across planes proves the assertion about the coefficient of $U^h$.
+\end{proof}
+
+\begin{lemma}[Derivative cost]\label{lem:many}
+The functions in~\eqref{eq:marker} can be chosen so that $\widehat A_{j,b}$ vanishes at dilations of weight greater than $j+b$.
+\end{lemma}
+\begin{proof}
+Use the identity in formal series
+\begin{equation}\label{eq:gen}
+  (1+T)^{E\lambda(k)}
+    =\prod_i (1+T)^{E a_iN/n_i}\,(1+T)^{-ENc(k)} .
+\end{equation}
+The coefficient of $T^h$ in the product over the digits is a sum of functions of at most $h$ digits. Replace each coefficient of the last factor, a function of $c(k)$ alone, by the marked expansion of Lemma~\ref{lem:carry}. Take $A_{j,b}$ to be the coefficient of $T^jU^b$ on the resulting right side. Its digit dependence is at most $j+b$ per summand, yielding the Fourier support bound. Setting $U=1$ and applying the pointwise degree bound gives~\eqref{eq:marker}. Only $0\le j\le E\max_k\lambda(k)$ is needed. Set all higher $A_{j,b}$ to zero.
+\end{proof}
+
+\begin{proof}[Proof of the multiplicative bound]
+Choose the caps
+\[
+ D=\lfloor m(\E\lambda+N)\rfloor,\qquad B=\lfloor m(\E\eta+1)\rfloor .
+\]
+For fixed parameters these statistics are bounded functions of a single letter. Their positive slack gives $|\I|=(1-o(1))N^m$ by the same argument as~\eqref{eq:rate}. Lemma~\ref{lem:cost} and $s_0=EN$ give $R=O(m\sqrt d)$ and $B=O(m\sqrt d)$. A surviving product at node $t$ has weight at most
+\[
+     d z_t+(L_t-1)+B=R+B=:K
+\]
+when $L_t>0$, by Lemmas~\ref{lem:truncation} and~\ref{lem:many}. Use $v=1/(dM)$ in~\eqref{eq:volume}. Then $Z_w(v)\le(1+1/d)^d\le e$, so the number of probes is at most
+\[
+    e^m(dM)^K=(N^m)^{O(1/\sqrt d)}.
+\]
+The weighted count is important here. Charging all subsets of the $dm$ digit positions independently would add an avoidable term of order $1/\log M$ to the exponent. The algorithm~\eqref{eq:dp} and Proposition~\ref{prop:pack} complete the implementation.
+
+For the quantitative bound choose $d$ distinct primes $n_i\in[d^5,2d^5]$, possible for large $d$ by the prime number theorem. Linnik's theorem~\cite{xylouris} provides a prime $q\equiv1\bmod N$ with $\log q=O(d\log d)$. Given any sufficiently large fixed $s$, choose $d$ of order $\log s/\log\log s$ with a sufficiently small multiplier, so that $q\le s$. Unneeded servers may be idle. This gives the claimed bound. Taking the exponent strictly below $\eps$ absorbs all polylogarithmic factors.
+\end{proof}
+
+\mhead{Elementary binary-field alternative}
+For the existence claim one can avoid any prime-distribution input. Set $A=2^d d!$ and $n_i=Ai+1$ for $1\le i\le d$. A common divisor of two of these integers divides the difference of their indices, hence divides $A$ and is one. The factors are odd and have comparable logarithms. Euler's theorem allows $q=2^{\varphi(N)}$. This gives the same $O(1/\sqrt d)$ as a function of $d$ with a larger server count. Every mask uses a fixed number of independent bits. All parameters and finite transforms in both versions can be found by exhaustive computation depending only on $d$.
+
+\mhead{Coalitions}
+For privacy against $\tau$ servers replace the line by $u+\sum_{j=1}^{\tau}t^j r_j$ with independent masks. The masked vectors on any $\tau$ distinct nonzero labels are jointly uniform by the Vandermonde determinant. The degree and the bound on $\sum_t z_t$ both gain a factor $\tau$. Use $R=\lfloor \tau(ED+dm)/s_0\rfloor$ and retain $L_t$ from~\eqref{eq:R}. In each local expansion replace $r_i Z$ by the corresponding polynomial increment with zero constant term. Local order $j$ still starts at degree at least $j$.
+
+To moderate the degree cost, let $h=\min(L,\lceil\log\tau\rceil)$. In~\eqref{eq:lift} use $C_j(s)=s$ for $j\le h$, and replace $j\sqrt d$ in the clipping and tail rules by $(j-h)\sqrt d$ on later planes. Charge the full ordinal on the first $h$ planes in~\eqref{eq:eta}. The proof of Lemma~\ref{lem:cost} now gives $\E(\lambda/N)=O(1+2^{-h}\sqrt d)$ and $\E\eta=O((1+h)\sqrt d)$. The work exponent becomes $O((1+\log\tau)/\sqrt d+\tau/d)$, which tends to zero even for $\tau=o(d)$. Independent masks across chunks preserve the coalition guarantee.
+
+\section{Accounting for cancellations with determinants}\label{sec:minors}
+
+Here is a second way to exploit several local approximations at once. It gives the $3{,}557$-server result and the stronger $4{,}096$-server bound in Theorem~\ref{thm:num}. We will use the \emph{degree of a minor} to bound the cost of a product of query rows. This keeps track of cancellations between stages that need not show up in their separate ranks.
+
+\subsection{An encoding by alternating polynomials}
+
+Work on the additive grid of Section~\ref{sec:rank}. On an ordered group of $q$ distinct positions $i_0,\ldots,i_{q-1}$ use
+\[
+    \det\left(X_{i_j}^{\,k}\right)_{0\le j,k<q}.
+\]
+The determinant is over the polynomial ring, and is valid also in characteristic two. Each monomial uses each exponent from $0$ to $q-1$ once. Its total degree is $q(q-1)/2$.
+
+\begin{lemma}\label{lem:alt}
+Fix $q$ and $\delta>0$. At lengths $m$ that are multiples of a fixed integer there are efficiently encodable spaces of relative dimension tending to one spanned by products of the following form. Disjoint determinants as above cover at least $(1-\delta)m$ coordinates. The remaining coordinates each contribute an arbitrary monomial of degree less than $q$.
+\end{lemma}
+\begin{proof}
+It suffices to consider $0<\delta<1$. First work in one inner group. Divide it into $J$ consecutive intervals of length $b$, with $J$ large compared to $q/\delta$. Fix $\eta>0$ small compared to $\delta$. In a uniformly random word on the ordered alphabet $\intr q$, every interval contains at least $h=\lfloor(1-\eta)b/q\rfloor$ occurrences of every letter with probability tending to one as $b$ grows, by concentration and the union bound over $Jq$ events.
+
+For each starting interval $j=1,\ldots,J-q+1$, make $h$ disjoint increasing subsequences $0,1,\ldots,q-1$, taking letter $a$ from interval $j+a$. A given letter in a given interval has only one starting interval that could use it. Hence all subsequences are disjoint, covering $qh(J-q+1)$ positions. Choose $J,\eta,b$ so that this is at least $(1-\delta/2)Jb$.
+
+For each such word take the determinant on each chosen subsequence and the original exponents elsewhere. The lexicographically first monomial of this polynomial is exactly the chosen word, with nonzero coefficient. Indeed the smallest exponent goes to the earliest position within each subsequence, followed by the next smallest, and so on. Distinct first monomials give linear independence. This provides a space of relative dimension at least $1-\delta/4$ for sufficiently large fixed $b$.
+
+Complete these polynomials to a basis on the inner group by adding individual monomials, possible since the monomials span. Take tensor words over this basis with at most a fraction $\delta/2$ of the added symbols. Their relative dimension tends to one. The fraction of coordinates outside the alternating factors is at most $\delta/2+\delta/2=\delta$. The same downset interpolation and suffix counting as in Lemma~\ref{lem:intersect} give the claimed encoding and efficient point selection.
+\end{proof}
+
+Thus every encoded polynomial has degree at most $\lfloor(q-1)(1+\delta)m/2\rfloor$. With $s_0$ labels take $R$ to be this last bound divided by $s_0$ and rounded down. As usual we recover through order $R$.
+
+\subsection{A polynomial matrix for order one}
+
+Let $S_0,S_1,S_2,S_3$ be the four approximations to $\mathsf D_1$ in~\eqref{eq:projective}, with a node order specified below. Write $E_l=\mathsf D_1-S_l$. Take integer prices $0<a<b<c<d$. Introduce a marker $T$ and use the polynomial matrix
+\[
+    M(T)= S_0+T^a(E_0-E_1)+T^b(E_1-E_2)
+                          +T^c(E_2-E_3)+T^d E_3 .
+\]
+In particular $M(1)=\mathsf D_1$. Let $\Delta$ be the maximum degree of any nonzero square minor of $M(T)$, of any size, including the empty minor of degree zero. Constant invertible changes of the input and output bases preserve this number by expansion of minors and the inverse changes of basis.
+
+In~\eqref{eq:stageprod} replace the local operators of orders $0,1,j\ge2$, respectively, by
+\[
+                \mathsf I,\qquad T^d M(T),\qquad T^{jd}\mathsf D_j .
+\]
+The sum of the local orders still counts the power of the Taylor variable $Z$. Now discard all powers of $T$ above
+\begin{equation}\label{eq:minorlimit}
+                  K=dR+\left\lfloor \frac{m\Delta}{q}+d\delta m\right\rfloor
+\end{equation}
+before setting $T=1$.
+
+\begin{lemma}\label{lem:detcost}
+This preserves every Taylor coefficient up to order $R$ on the code of Lemma~\ref{lem:alt}.
+\end{lemma}
+\begin{proof}
+Fix the local orders. First factor out $T$ raised to $d$ times their sum, leaving just $M(T)$ at order one and constant operators elsewhere. Applying the chosen row functionals to one alternating group produces a determinant. Its rows are the values of the functionals on the monomials $1,X,\ldots,X^{q-1}$. A row at order one is a row of the evaluation matrix times $M(T)$ in the monomial basis. Expand along the constant rows and then by multilinearity along the remaining rows. Every resulting nonzero minor in the variable rows has degree at most $\Delta$. Each position outside the alternating groups costs at most another $d$. There are at most $m/q$ alternating groups and at most $\delta m$ uncovered positions. The remaining degree is an integer, so after restoring the common factor the bound is~\eqref{eq:minorlimit}. Linearity proves the assertion for the whole code.
+\end{proof}
+
+Price the zero shift at zero. For other shifts, according as they first appear in $S_0,S_1,S_2,S_3$ or only at the dense level, charge
+\[
+                         d,\ d+a,\ d+b,\ d+c,\ 2d .
+\]
+Each occurrence of a shift in the local formula has marker degree at least its price. This follows from the nested sets of shifts and the factor $T^{jd}$ at higher orders. Thus no address with total price above $K$ is needed. The client computes the product at each listed address modulo $(Z^{R+1},T^{K+1})$ as in Section~\ref{sec:flag}. Lemma~\ref{lem:detcost} concerns cancellation \emph{after summing rows}. An individual omitted term need not be zero. The address list is enumerated by extending feasible prefixes and the work per address is polynomial in $m$. Uniform masked queries still give perfect privacy. The interpolation wrapper of Section~\ref{sec:compress} also applies, with the two markers $Z,T$.
+
+The determinant step is \nolinkurl{DEPIR.Alternating.mixed_minor}. Its hypothesis bounds every square minor, including those obtained by restricting columns. It allows arbitrary constant rows and constant linear combinations of rows of the polynomial matrix. The next step supplies the value of $\Delta$ separately.
+
+\subsection{Computing the maximum degree}
+
+The following identity gives a convenient check using just a field matrix. Write $M(T)=\sum_{j=0}^d M_j T^j$, interpreting $M_j$ as zero for $j>d$. Form the matrix of $q$ by $q$ blocks
+\begin{equation}\label{eq:expanded}
+        H=(M_{i+j})_{1\le i\le d,\ 0\le j<d}.
+\end{equation}
+Then $\operatorname{rank} H=\Delta$.
+
+Indeed, $H$ takes vectors $v_0,\ldots,v_{d-1}$ to the positive powers of $M(T)\sum_{j=0}^{d-1} v_j T^{-j}$. Up to output order this is multiplication by $P(z)=z^d M(1/z)$ modulo $z^d$. Over the formal power series ring, perform invertible row and column operations reducing $P$ to diagonal powers $z^{e_1},\ldots,z^{e_r}$ and zeros, with $e_1\le\cdots\le e_r$. This follows directly by pivoting at an entry of least order, dividing by its unit factor and clearing the remaining entries of its row and column since they are divisible by the pivot. All these operations remain invertible modulo $z^d$. Therefore the rank over the ground field is $\sum_i\max(d-e_i,0)$.
+
+The smallest order of a nonzero $k$ by $k$ minor of $P$ is $\sum_{i=1}^k e_i$ for $k\le r$. Indeed invertible power series operations preserve this minimum by the minors formula in both directions. Reversing the polynomial gives maximum degree $kd-\sum_{i=1}^k e_i$ among the $k$ by $k$ minors of $M$. Maximizing over $k$ gives exactly the same sum. This also proves that the constant coefficient of $M$ does not affect $\Delta$.
+
+The Python check performs the corresponding elimination at infinity directly, keeping just positive powers. Each step pivots on an entry of largest positive degree $b'$. Subtract multiples of the pivot row by scalars times $T^{-j}$, $j\ge0$, to remove all positive powers in its column below that pivot. Terms of degree at most zero can be forgotten because the multipliers never raise degree. The same holds for clearing the pivot row by column operations, which leaves the remaining positive parts unchanged. This step contributes $b'$ to the degree sum. A separate C++ program computes the rank of~\eqref{eq:expanded} by ordinary elimination. Both methods use the monomial matrices and separate residues modulo $Q-1$, as in Section~\ref{sec:projective}.
+
+\subsection{Two integer certificates}
+
+Use $q=4096$, modulus \texttt{1053}, $Q=16$ and the zero-based permutation of the natural node list of Section~\ref{sec:projective} given by
+\[
+          (3,1,12,4,0,8,6,7,11,13,16,5,9,15,10,2,14).
+\]
+This differs from the order used for the separate rank estimates. The four cumulative support sizes remain $45,75,135,255$ and the individual ranks are $1360,1008,720,320$. For a rational $0<v<1$ put
+\[
+       Z(v)=1+v^d(45+30v^a+60v^b+120v^c+3840v^d).
+\]
+The number of allowed offsets is at most $v^{-K} Z(v)^m$. After Proposition~\ref{prop:pack} with $s_0=s-1$, the limiting exponent as $\delta$ tends to zero is at most
+\begin{equation}\label{eq:minorcert}
+       \frac{\log Z(v) + \big(d\,4095/(2(s-1))+\Delta/4096\big)\log(1/v)}{12}.
+\end{equation}
+Here we can fix any sufficiently small positive rational $\delta$ to preserve a strict inequality, and only then let the database size grow. The constants in Lemma~\ref{lem:alt} can be extremely large.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Servers & $(a,b,c,d)$ & $10^6 v$ & $\Delta$ & Exponent below\\
+\midrule
+$3557$ & $(6,13,18,52)$ & $912013$ & $28778$ & $0.499928$\\
+$4096$ & $(4,10,14,45)$ & $895291$ & $23620$ & $0.455433$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the first row the positive pivot degrees and counts are
+$(1,18)$, $(6,264)$, $(8,6)$, $(13,264)$, $(18,392)$ and $(52,320)$.
+For the second they are
+$(4,264)$, $(6,6)$, $(10,264)$, $(14,392)$ and $(45,320)$.
+The expanded field matrices have dimensions $212{,}992$ and $184{,}320$ respectively. The two programs \texttt{check\_minors.py} and \texttt{rank\_expanded.cpp} agree on both sums. The Python program certifies~\eqref{eq:minorcert} by rational intervals. As a separate check, \texttt{test\_minors.py} expands every minor for $31$ small examples. It constructs a $16$-dimensional alternating code on a $4^5$ table, tests $128$ masked retrievals and compares $256$ jets with direct expansion. Using the same addresses without the marker cutoff gives $47$ wrong jets. The specific numerical certificates are separate from the Lean determinant bound.
+
+\section{An explicit asymptotic constant}\label{sec:constant}
+The alternating code also gives a substantially smaller leading constant in the main theorem. Here we charge for all Taylor orders at once. We use a property stronger than a rank bound. Every high-price entry in the monomial basis causes a large drop in the number of one-bits. The determinant forces the input monomials to be distinct and the output monomials to be distinct within each order.
+
+\begin{theorem}\label{thm:constant}
+For every sufficiently large fixed $s$ the exponent in Theorem~\ref{thm:main} can be taken strictly below
+\[
+                       \frac{0.91568}{\sqrt{\log_2 s}} .
+\]
+Consequently for all sufficiently small $\eps>0$ a server count at most $2^{0.839/\eps^2}$ suffices for $O_\eps(n^\eps)$ total online work and communication.
+\end{theorem}
+
+\begin{proof}
+Our limits are in two steps. For fixed parameters we take $n$ large enough for the block constructions, and compare the resulting exponents as $s$ grows. This proof uses the filter of Lemma~\ref{lem:finitefilter} and the encoding of Lemma~\ref{lem:alt}. It does not give small thresholds for $n$ or $s$.
+
+\mhead{Fitting many subfields}
+Let $S=\log_2 s$. Set
+\[
+ B=\lceil(\ln S)^{1/8}\rceil,\qquad L=\lceil 5 B\sqrt{\ln S}\rceil,\qquad
+ M=B\cdot L!,\qquad w=M\lfloor\sqrt S/M\rfloor,\qquad u=w^2 .
+\]
+Since $\log M=O(L\log L)=o(\log S)$, we have $w\sim\sqrt S$ and $u\le S$. Put $q=2^u$. Use $q-1$ labels and $q$ physical servers. Extra servers can be idle. For each $1\le l\le L$ take
+\[
+      b_l=l w/B,\qquad h_l=b_l-\lceil 3\log_2 u\rceil .
+\]
+These are positive integers for all sufficiently large $s$, and $b_l$ divides $u$ since $w$ is a multiple of $l$ and of $B$. Also $b_L=o(u)$. In the subfield formula take $A=u$, $b=b_l$, $h=h_l$ and extension degree $u/b$. Its inequalities hold because $2^h u^2\le 2^b/u<2^b-1$.
+
+\mhead{Local operators and costs}
+For every $1\le a\le u$ let $S_{a,l}$ be the approximation to $\mathsf D_a$ obtained this way. Its translations use a common set $Y_l$ of size at most $2^{2b_l}$. Its residual is a sum of $\mathsf D_j$ with $\nu(j)>h_l$. Set $S_{a,0}=0$. For price variable $T$ form
+\[
+  M_a(T)=\sum_{l=1}^L T^{2b_l}(S_{a,l}-S_{a,l-1})
+                  +T^u(\mathsf D_a-S_{a,L}) .
+\]
+Use $M_0(T)=\mathsf I$ and $M_a(T)=T^u\mathsf D_a$ for $u<a<q$. Thus $M_a(1)=\mathsf D_a$. The price $p(y)$ of an offset is the minimum of $u$ and all $2b_l$ for which $y\in Y_l$, with $p(0)=0$. Every occurrence of an offset in a translation formula has marker degree at least its price. In particular,
+\begin{equation}\label{eq:fineKraft}
+                    \sum_y 2^{-p(y)}\le 2+L .
+\end{equation}
+
+\mhead{An entry in the monomial basis}
+Define $X_k=(u-2\nu(k))/w$ for $0\le k<q$. Consider an entry of $M_a(T)$ from input $X^k$ to output $X^r$, and a nonzero monomial $T^d$ in that entry. In all cases $d\le u$ and $X_r-X_k\ge0$, since a nonzero $\mathsf D_j$ drops exactly $\nu(j)$ one-bits. At a level $l>1$ the drop exceeds $h_{l-1}$, because the difference of approximations is the difference of two residuals. Therefore for every term before the dense level, including $l=1$ and order zero,
+\begin{equation}\label{eq:drop}
+        d/w\ \le\ X_r-X_k+e_u,\qquad
+        e_u=2/B+2\lceil3\log_2 u\rceil/w=o(1).
+\end{equation}
+At the dense level for $1\le a\le u$ we instead know
+\[
+             X_r-X_k>2h_L/w\ge 8\sqrt{\ln u}
+\]
+for sufficiently large $u$.
+
+\mhead{Distinct pairs in a determinant}
+Fix all the local Taylor orders in~\eqref{eq:stageprod}. On a determinant group of $q$ coordinates, row $i$ is an evaluation at $x_i$ following the operation $M_{a_i}(T)$. The slope scalars can be pulled out. Expand this row as a linear combination, over $r$, of the monomial-output rows $r$ of $M_{a_i}(T)$, with coefficients $x_i^r$. Any choice that repeats a pair $(a_i,r_i)$ gives two identical rows, hence contributes zero. Now expand each remaining determinant by permutations. Every product uses all $q$ inputs $k_i$ exactly once. In particular $\sum_i X_{k_i}=0$.
+
+Among these selected entries, only $o(q/w)$ can come from the dense level for $1\le a\le u$. Indeed each such entry has either $X_{k_i}<-4\sqrt{\ln u}$ or $X_{r_i}>4\sqrt{\ln u}$. For a uniform index $k$, the variable $X_k$ is a normalized sum of $u$ independent fair signs. Each indicated tail has probability at most $u^{-8}$ by Hoeffding. Thus at most $qu^{-8}$ inputs and $qu\cdot u^{-8}$ distinct output pairs can qualify. Their total extra cost in units of $w$ is $o(q)$ since each costs at most $w$ in those units.
+
+\mhead{Charging Taylor orders}
+Fix positive constants $\mu,\lambda$ and write $x_+=\max(x,0)$. In~\eqref{eq:drop} use
+\[
+                X_r\le\mu a-\lambda+(X_r+\lambda-\mu a)_+ .
+\]
+The resulting bound on $d/w$ also holds for $a>u$ for all sufficiently large $u$. Indeed $-X_k+\mu a-\lambda\ge w$ for those orders. For dense terms of orders $1$ through $u$ allow the extra cost just bounded. Summing on one determinant, the input terms cancel. Because the pairs are distinct, the nonnegative parts sum to at most their sum over all pairs. Hence with $X$ distributed as a random $X_k$, the degree of the determinant in $T$, divided by $w$, is at most
+\begin{equation}\label{eq:dual}
+      \mu\sum_i a_i+
+      q\left(-\lambda+\sum_{a\ge0}\E(X+\lambda-\mu a)_+ +o(1)\right).
+\end{equation}
+The error is uniform in the local orders, slopes and points. This calculation only charges the outputs once per order, even though different approximation levels can contribute to that order.
+
+For the precise finite implication verified in \nolinkurl{DEPIR.Alternating.dual}, let $H=4\sqrt{\ln u}$. Bound each nonzero entry's degree by $\beta_a+\eta_k+\gamma_{a,r}$, where
+\[
+ \begin{aligned}
+ \beta_a&=w(\mu a-\lambda+e_u),&
+ \eta_k&=-wX_k+u\,{\bf1}_{X_k<-H},\\
+ \gamma_{a,r}&=w(X_r+\lambda-\mu a)_+
+      +u\,{\bf1}_{1\le a\le u,\ X_r>H}.
+ \end{aligned}
+\]
+Indeed the parts without indicators sum to at least $w(X_r-X_k+e_u)\ge0$, so either indicator suffices for the exceptional dense terms. The determinant bound is $\sum_i\beta_{a_i}+\sum_k\eta_k+\sum_{a,r}\gamma_{a,r}$ because $\gamma_{a,r}\ge0$. Here $0\le a,r<q$. Extending the nonnegative sum over orders to all $a\ge0$ gives the form in~\eqref{eq:dual}.
+
+Use Lemma~\ref{lem:alt} with $\delta=1/u$. The positions outside determinant groups contribute at most $\delta m w=o(m)$ in units of $w$. The total order is at most $R\le(1+\delta)m/2$. Summing~\eqref{eq:dual} and accounting for the uncovered positions, the total marker degree divided by $mw$ is at most
+\begin{equation}\label{eq:gaussian}
+        \mu/2-\lambda+\sum_{a\ge0}\E(G+\lambda-\mu a)_+ +o(1),
+             \qquad G\sim\mathcal N(0,1).
+\end{equation}
+To justify the limit, $X$ converges in distribution to $G$ by the central limit theorem. For each threshold $z$ the mean positive part is $\int_z^\infty\Pr(X>v)\,dv$. The integrand for $v>0$ is bounded by $e^{-v^2/2}$ uniformly in $u$. These integrals are summable over $z=\mu a-\lambda$, giving convergence of the sum and a uniform bound on the parenthesis in~\eqref{eq:dual}.
+
+\mhead{Numerics and enumeration}
+Take $\mu=0.836424$ and $\lambda=0.285372$. The constant in~\eqref{eq:gaussian} is less than $0.915679012$, as checked below. Take $K=\lfloor0.9156795\,m w\rfloor$. For sufficiently large $s$ every required coefficient of the Taylor expansion has marker degree at most $K$ on the code. Truncate the product modulo $(Z^{R+1},T^{K+1})$ and then set $T=1$. Exactly as in Lemma~\ref{lem:detcost}, cancellation justifies the truncation after summation. Each omitted address contributes only powers above the cutoff. By~\eqref{eq:fineKraft} the number of addresses of price at most $K$ is bounded by $2^K(2+L)^m$.
+
+For fixed parameters, enumeration, client decoding and encoding have the overheads proved in Appendix~\ref{sec:minors} and Section~\ref{sec:rank}. Apply Proposition~\ref{prop:pack}. The limiting work exponent for fixed $s$ is at most
+\[
+        \frac{0.9156795}{w}+\frac{\log_2(2+L)}{u}
+        < \frac{0.91568}{\sqrt S}
+\]
+for sufficiently large $s$. The strict inequality leaves room for polynomial factors in $m$. Finally use $s=\lfloor2^{0.839/\eps^2}\rfloor$, since $0.91568^2<0.839$.
+\end{proof}
+
+\mhead{Checking the normal integral}
+For $z=\mu a-\lambda$ the summand is
+\[
+   \E(G-z)_+
+     =\frac{1}{\sqrt{2\pi}}\left(e^{-z^2/2}
+       +z^2\int_0^1 e^{-z^2 y^2/2}\,dy\right)-\frac z2 .
+\]
+For $0\le a\le10$ replace both exponentials by the degree-$180$ Taylor polynomial of $e^{-x}$ in the nonnegative argument $x$. Taylor's remainder makes this an upper bound. Replace $1/\sqrt{2\pi}$ by the upper bound $0.398942280401433$, certified by the alternating series in Machin's formula. For $a\ge11$ the threshold exceeds $8$ and each summand is at most $e^{-z^2/2}$. These bounds decrease by a factor of at least two at each step. Their sum is at most $2e^{-32}<3\cdot10^{-14}$. The program \texttt{check\_constant.py} carries out these upper bounds with rational arithmetic.
+
+A second calculation, \texttt{check\_integral.py}, encloses the constant in~\eqref{eq:gaussian} without the $o(1)$ between $0.9156790114386956$ and $0.9156790114386957$. It uses the positive series
+\[
+ \int_0^1 e^{x(1-y^2)}\,dy
+ =\sum_{j\ge0}\frac{x^j}{\prod_{i=1}^j(i+1/2)}
+\]
+obtained by integrating term by term and using integration by parts. With $x=z^2/2$ divide this integral by $e^x$ to evaluate the integral in the preceding display. Both positive series have decreasing term ratios, so the first omitted term and a geometric sum bound the remainders. This calculation brackets the density using $\pi/4=\arctan(1/2)+\arctan(1/3)$.
+
+As a separate test, \texttt{check\_constant.py} forms $120$ polynomial determinants with several active Taylor orders over $\F_8$. It gives the coefficient of each $\mathsf D_j$ marker degree at most $2\nu(j)$, and uses the exact count of distinct outputs within each order. In $76$ cases some individual products exceed the resulting degree bound before cancellation. In $88$ cases the determinant attains the bound. These tests concern the determinant argument. The asymptotic bound uses the written proof above.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{bim}
+A. Beimel, Y. Ishai, and T. Malkin.
+\paperlink{https://doi.org/10.1007/s00145-004-0134-y}{Reducing the servers' computation in private information retrieval\,: PIR with preprocessing}.
+\emph{Journal of Cryptology} 17, 125--151, 2004.
+\bibitem{glm}
+A. Ghoshal, B. Li, Y. Ma, C. Dai, and E. Shi.
+\paperlink{https://opencryptology.org/2024/765}{Scalable multi-server private information retrieval}.
+TCC 2025. Cryptology ePrint 2024/765.
+\bibitem{finite}
+A. Henzinger and S. Ragavan.
+\paperlink{https://opencryptology.org/2025/2008}{Two-server private information retrieval in sublinear time and quasilinear space}.
+EUROCRYPT 2026. Cryptology ePrint 2025/2008, Theorem~3.2, p.~14, and \S7, Question~1, p.~26.
+\bibitem{modular}
+A. Henzinger and S. Ragavan.
+\paperlink{https://eprint.iacr.org/2026/2836}{Doubly-Efficient Private Information Retrieval from Modular Forms}.
+Cryptology ePrint 2026/2836, revised 19 December 2026, 122~pp. See Table~1, p.~2, \S2.4, pp.~14--15, and Theorem~8.6, p.~32. Earlier \paperlink{https://opencryptology.org/2026/2836.pdf}{9 November version} and \paperlink{https://arxiv.org/abs/2611.11859}{arXiv:2611.11859}.
+\bibitem{hamming}
+B. Zhang, L. Zhao, S. Guo, N. Wang, T. Cui, Y. Ruan, and T. Lu.
+\paperlink{https://www.preprints.org/manuscript/202612.1849/v1}{Hamming Balls for Two-Server Private Information Retrieval with Constant Storage Overhead}.
+Preprints.org 202612.1849, version~1, 17 December 2026.
+\bibitem{rag}
+S. Ragavan.
+\paperlink{https://hexagonmath.org/2612.01006v3}{Doubly-Efficient 2-Server PIR with Quasi-Polylogarithmic Communication}.
+Hexagon 2612.01006v3, first posted 10 December 2026. See Theorems~5.1 and~9.1.
+\bibitem{zys}
+G. Zyskind.
+\paperlink{https://hexagonmath.org/2612.02388v2}{Doubly-Efficient Multi-Server PIR with $2^{O((\log\log n)^2)}$ Communication}.
+Hexagon 2612.02388v2, 15 December 2026. See Theorems~1.1 and~1.2.
+\bibitem{zysorig}
+G. Zyskind.
+\paperlink{https://hexagonmath.org/2612.02062v1}{Quasi-Polylogarithmic Multi-Server PIR at the Cost of Two}.
+Hexagon 2612.02062v1, 14 December 2026.
+\bibitem{li}
+J. Li.
+\paperlink{https://hexagonmath.org/pdf/2612.03534v1}{Information-Theoretic Distributed Point Functions over Finite Abelian Groups and Fast Unit Answers for Private Information Retrieval}.
+Hexagon 2612.03534v1, 17 December 2026. See Theorem~1.3, \S7, Lemma~9.1 and Proposition~9.2.
+\bibitem{liu}
+Y. Liu.
+\paperlink{https://hexagonmath.org/pdf/2612.03547v2}{Logarithmic-Query Information-Theoretic PIR and Short-Key Full-Threshold Distributed Point Functions from PRGs}.
+Hexagon 2612.03547v2, revised 18 December 2026.
+\bibitem{wang}
+R. Wang.
+\paperlink{https://hexagonmath.org/2612.01898v1}{Superpolynomial Table-Cost Lower Bounds for Boolean PIR Designs}.
+Hexagon 2612.01898v1, 14 December 2026.
+\bibitem{bpp}
+M. Ball, V. Podolskii, and M. Prior.
+\paperlink{https://arxiv.org/abs/2612.15483v1}{Quasipolynomial-size Private Simultaneous Messages, Improved PIR and LDC}.
+arXiv:2612.15483v1, 9 December 2026.
+
+\bibitem{xylouris}
+T. Xylouris.
+\paperlink{https://doi.org/10.4064/aa150-1-4}{On the least prime in an arithmetic progression and estimates for the zeros of Dirichlet $L$-functions}.
+\emph{Acta Arithmetica} 150, 2011, Section 1.
+\end{thebibliography}
+\end{document}
+

@@ -1,0 +1,160 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,booktabs}
+\usepackage[margin=.99in,headheight=15pt]{geometry}
+\usepackage{microtype,fancyhdr,xcolor}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{172D43}
+\definecolor{teal}{HTML}{00655F}
+\definecolor{light}{HTML}{EDF6F4}
+\definecolor{slate}{HTML}{465C6A}
+\hypersetup{linkcolor=teal,urlcolor=teal,pdftitle={Doubly-Efficient PIR with Linear Storage and n\textasciicircum{}\unichar{949} Server Work},pdfsubject={A single-scale proof},pdfauthor={Sunghyeon Jo}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}Doubly-Efficient PIR\quad / \quad A single-scale proof}
+\fancyhead[R]{\sffamily\small\color{teal}Sunghyeon Jo}
+\fancyfoot[L]{\sffamily\small\color{slate}19 December 2026}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{.37em}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\F}{\mathbb F}
+\newcommand{\D}{\mathsf D}
+\newcommand{\T}{\mathsf T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\wt}{\nu}
+\newcommand{\hd}[1]{\par{\sffamily\bfseries\color{teal}#1.}\enspace}
+\newcommand{\headline}[1]{\noindent{\sffamily\bfseries\color{ink}\fontsize{19}{23}\selectfont #1\par}\smallskip}
+\newcommand{\boxtext}[1]{\par\medskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\medskip}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\bfseries\color{teal}INFORMATION-THEORETIC PIR\hfill A SINGLE-SCALE PROOF\quad 19 DECEMBER 2026}
+\par\vspace{.6em}
+\newcommand{\papertitle}{Doubly-Efficient PIR with Linear Storage and $n^\varepsilon$ Server Work}
+\headline{\raggedright\hsize=.88\linewidth\boldmath\papertitle}
+\textbf{Sunghyeon Jo} (QED, Georgia Tech)\hfill
+{\small\href{https://orcid.org/0009-0006-1059-3112}{ORCID 0009-0006-1059-3112}}
+\boxtext{\textbf{Claim.} For each fixed $\varepsilon>0$, a constant number of noncolluding servers suffices for one-round PIR with perfect correctness and perfect privacy against any one server. Each stores at most $n$ bits for an arbitrary $n$-bit database. Total preprocessing takes $O_\varepsilon(n\,\mathrm{polylog}\, n)$ time. The upload is $O_\varepsilon(\log n)$ bits. Total server work, client work and communication are $O_\varepsilon(n^\varepsilon)$. Servers return the bits they read.}
+
+\href{https://eprint.iacr.org/2026/2836}{Henzinger and Ragavan} (\S2.4, pp.~14--15, 19 December revision) ask for $n^{1/2-\Omega(1)}$ work with a constant number of servers and $n^{1+o(1)}$ storage. \href{https://hexagonmath.org/2612.01006v3}{Ragavan} and \href{https://hexagonmath.org/2612.02388v2}{Zyskind} obtain arbitrarily small work exponents with polynomial storage. Here storage is linear. The full paper improves the server count.
+
+\hd{Quantifiers}
+The client has no database-dependent state. Correctness holds for every tape. The server count depends only on $\varepsilon$. Logarithms are binary. We use a random-access machine with $O(\log(2n))$-bit words, including the time to generate addresses.
+
+\hd{Parameters}
+Fix a positive integer $t>17/\varepsilon$, and put
+\[
+ h=t^2,\quad b=2h,\quad Q=2^b,\quad u=bt=2t^3,\quad q=2^u=Q^t .
+\]
+Use $2q$ groups of $q-1$ servers. Page 4 explains how the groups share the load.
+
+\hd{What a block stores}
+Let $V$ be the space of one-variable polynomials of degree less than $q$ over $\F_q$. Its dimension is $q$. Values on $\F_q$ identify $V$ with all functions on $\F_q$. Store a polynomial $f$ of individual degree below $q$ in $m$ variables as a table of its $q^m$ values. We will choose $f$ in a subspace of relative dimension tending to one.
+
+\hd{What the client needs}
+To obtain $f(v)$ choose $r\in\F_q^m$ uniformly. Send $x_z=v+zr$ to the server labeled $z$ for every $z\in\F_q^\times$. Each $x_z$ is uniform for every $v$. The line polynomial $g(T)=f(v+Tr)$ has degree at most $(q-1)m$. Knowing $[Z^a]g(z+Z)$ for $0\le a\le m$ at all $q-1$ labels determines $g$ and hence $g(0)$. Indeed, the difference of two solutions would have $(q-1)(m+1)$ roots counted with multiplicity.
+
+\hd{The central step}
+Write $\D_a p(X)=[Z^a]p(X+Z)$ and $\T_y p(X)=p(X+y)$. A translation evaluated at $x$ reads just $p(x+y)$. We will construct at most $2^{4t^2}$ shifts expressing $\D_1,\ldots,\D_t$ exactly on a common subspace of codimension at most $12q/t$. Page 3 uses this to obtain exact recovery.
+\par\smallskip{\small\textit{AI disclosure.} OpenAI Codex generated much of the mathematics, text, Lean proofs and verification code under the author's direction.}
+\newpage
+\headline{1\quad A small set of translations}
+\hd{Goal}
+Write $\wt(j)$ for the number of set bits of $j$. We find $Y\subseteq\F_q$, $|Y|\le Q^2$, and for each $1\le a\le t$ coefficients such that
+\[
+   S_a=\sum_{y\in Y} c_{a,y}\T_y,\qquad
+   \D_a-S_a\in\operatorname{span}\{\D_j:0\le j<q,\ \wt(j)>h\}.
+\]
+The identity $\T_y=\sum_{j=0}^{q-1}y^j\D_j$ reduces the problem to matching moments.
+
+\hd{Filter one residue class}
+For any $\theta\in\F_q$, use the multiples $w\theta$ for $w\in\F_Q^\times$. The geometric sum gives
+\[
+  \frac{1}{Q-1}\sum_{w\in\F_Q^\times}w^{-a}\T_{w\theta}
+     =\sum_{\substack{0\le j<q\\j\equiv a\pmod{Q-1}}}\theta^j\D_j .
+\]
+It remains to isolate $a$ among the surviving $j$ with $\wt(j)\le h$.
+
+\hd{A carry calculation}
+Write $2^h j=\sum_{i=0}^{t} k_i Q^i$ in base $Q$. For each such surviving $j$,
+\[
+                            D=\sum_i k_i=2^h a .
+\]
+To see this, $D\equiv 2^ha\bmod(Q-1)$ and $0<2^ha<Q-1$. Thus $D=2^ha+(Q-1)e$ for an integer $e\ge0$. Define $W(x)=\wt(x\bmod Q)+\lfloor x/Q\rfloor$. It is subadditive since a binary carry replaces two ones by one, counting each unit of size $Q$ as one. Consequently $W(D)\le\sum_i\wt(k_i)=\wt(j)\le h$. Also $W(x)\le x$ for every nonnegative integer $x$. If $e>0$, use $D+e-1=2^ha-1+Qe$. The last $h$ bits of $2^ha-1$ are all ones, so
+\[
+ h+e\le\wt(2^ha-1)+e=W(D+e-1)\le h+e-1,
+\]
+a contradiction. This also shows why the shift by $h$ bits helps.
+
+\hd{Select the first digit}
+Take $\tau\in\F_q$ of degree $t$ over $\F_Q$. Let $P$ have degree below $t$, equal to one at $\tau$ and zero at its other conjugates. Let $P_i$ be obtained by raising its coefficients to $Q^i$. For $c\in\F_Q$, $P_i(c)=P(c)^{Q^i}$. Also $P_i(\tau)=0$ for $0<i<t$, whereas $P_0(\tau)=P_t(\tau)=1$. Indeed, for $1\le i\le t$ the value is $P(\tau^{Q^{t-i}})^{Q^i}$ because $\tau^{Q^t}=\tau$.
+
+Use the filter with $\theta_c=P(c)^{2^h}$, for all $c\in\F_Q^\times$. The surviving moment is
+\[
+                   \theta_c^j=\prod_{i=0}^{t}P_i(c)^{k_i}.
+\]
+The right side is a polynomial in $c$ of degree at most $(t-1)2^ha<Q-1$. Both needed inequalities follow from $t,t(t-1)\le h$ and $h+1\le2^h$. Combine the filters with the Lagrange weights evaluating this polynomial at $\tau$. Its value is zero unless only $k_0,k_t$ can be nonzero. But $2^h\mid k_0$, $k_t<2^h$ and $k_0+k_t=2^ha$, so $k_t=0$ and $j=a$. The value there is one. The union of all offsets has size at most $(Q-1)^2$.
+\newpage
+\headline{2\quad Turning small rank into zero error}
+\hd{Bound the rank}
+In characteristic two, $\binom{k}{j}$ is nonzero in the field exactly when every set bit of $j$ occurs in $k$. This follows by factoring $(1+T)^k$ over the set bits. Hence $\D_j X^k$, if nonzero, reduces the binary weight of the exponent by $\wt(j)$. The error $E_a=\D_a-S_a$ maps the span of the monomials with $2\wt(k)\le u+h$ into the span with $2\wt(k)\le u-h-2$. Its rank is at most the codimension of the first span plus the dimension of the second, hence at most the number of $k$ with $|2\wt(k)-u|\ge h+1$.
+
+For uniform $0\le k<2^u$, the variable $2\wt(k)-u$ is a sum of $u$ independent uniform signs. Its fourth moment is $u+6\binom u2=3u^2-2u$. Therefore
+\[
+   \frac{\operatorname{rank} E_a}{q}\le\frac{3u^2}{(h+1)^4}\le\frac{12}{t^2},
+   \qquad K=\bigcap_{a=1}^{t}\ker E_a,\qquad
+   \frac{\operatorname{codim} K}{q}\le\frac{12}{t}.
+\]
+
+\hd{Choose the code}
+Take a basis of $K$ and extend it to a basis $e_0,\ldots,e_{q-1}$ of $V$. Call the added letters exceptional. Use the span of all products $\prod_i e_{k_i}(X_i)$ having at most $B=\lfloor13m/t\rfloor$ exceptional letters. A uniform word has expected exceptional count at most $12m/t$ and variance at most $m$. Chebyshev gives relative dimension at least $1-t^2/m$. At least half remain when $m\ge2(tq)^2$.
+
+\boxtext{\textbf{Why the answers are exact.} A tensor product with $B+1$ error factors $E_{a_i}$ at distinct coordinates kills every allowed word. At least one of those factors acts on a letter of $K$. The other factors can be arbitrary. By linearity the whole encoded subspace is killed.}
+
+\hd{Compute the requested coefficients}
+At a masked point $x=x_z$ the coefficient of order $j\le m$ in $g(z+Z)$ is
+\[
+ \sum_{a_1+\cdots+a_m=j}\left(\prod_i r_i^{a_i}\right)
+       \big((\D_{a_1}\otimes\cdots\otimes\D_{a_m}) f\big)(x).
+\]
+Keep $\D_0$ as the identity. Split each order $1\le a\le t$ into $S_a+E_a$, and discard products exceeding the error limit. Every remaining error, and every order $t<a<q$, has a dense expression in translations by inverting the ordinary Vandermonde matrix $(y^j)_{y,j}$. Orders $a\ge q$ vanish. There are at most $m/t$ positions of order greater than $t$. Thus every needed probe is at $x+y$ with at most $\lfloor14m/t\rfloor$ coordinates of $y$ outside $Y\cup\{0\}$. This list depends only on the query and public parameters.
+
+\hd{The actual decoder weights}
+Let $s_a(y),e_a(y)$ be the translation coefficients of $S_a,E_a$ for $1\le a\le t$. Denote dense coefficients of $\D_a$ by $d_a(y)$. Use the local polynomial
+\[
+ L_i(y)=\mathbf1_{y=0}
+   +\sum_{a=1}^{t}(r_i Z)^a\big(s_a(y)+Ue_a(y)\big)
+   +\sum_{a=t+1}^{q-1}(r_i Z)^a d_a(y).
+\]
+The variable $U$ counts error factors before the terms are combined. Just deleting expensive addresses from an unrestricted dense formula could spoil a cancellation.
+\newpage
+\headline{3\quad Counting, encoding and retrieving a bit}
+\hd{How many probes}
+Let $P_m$ be the number of allowed offsets. Sum over the choices of coordinates outside $Y\cup\{0\}$, bounding their alphabet contribution by $q^{14m/t}$. The binomial theorem gives
+\[
+       P_m\le q^{14m/t}(|Y|+2)^m\le q^{14m/t}2^{6t^2m}=q^{17m/t}.
+\]
+There is a direct enumeration by extending feasible prefixes. Every feasible prefix has a completion by zeros, so this costs a polynomial in $m$ per output for fixed $q$.
+
+\hd{Polynomial work per read}
+For each offset vector $y$ on the list $\mathcal P$ multiply the local polynomials from page 3. The reconstructed polynomial at a label $z$ is
+\[
+  \sum_{y\in\mathcal P} f(x_z+y)\,
+     \left.\left(\prod_i L_i(y_i)\bmod (Z^{m+1},U^{B+1})\right)\right|_{U=1}.
+\]
+By the preceding argument this is $g(z+Z)\bmod Z^{m+1}$. The truncated product uses at most $(m+1)(B+1)$ coefficients at each step. Thus we avoid iterating over all assignments of orders or of error factors. Interpolating $g$ has polynomial cost as well.
+
+\hd{Arbitrary data}
+Permute the rows of $(e_k(x))_{x,k}$ so it factors as $LU$ with invertible lower and upper triangular factors. The allowed words $A$ form a downset since the exceptional letters come last. Restrict $(LU)^{\otimes m}$ to rows and columns indexed by $A$ after the permutation. This equals the product of the restricted tensor factors since each contributing intermediate index lies below both endpoints coordinatewise. The inverse of either restricted factor is likewise the restriction of its tensor inverse. For two lower factors the intermediate index is below the row, and for two upper factors it is below the column. Thus we can prescribe arbitrary symbols on $|A|$ points. Apply each tensor map one coordinate at a time, padding by zero and restricting between maps, in $q^m\operatorname{poly}_q(m)$ time.
+
+For a prefix with $a$ exceptions, $d$ places left and $e$ exceptional letters in the alphabet, count completions by $\sum_{0\le j\le\min(d,B-a)}\binom dj e^j(q-e)^{d-j}$. Use $0^0=1$. Try successive letters, subtracting skipped counts from the zero-based rank. The counts have $O_q(m)$ bits and unranking takes $\operatorname{poly}_q(m)$ time.
+
+\hd{Exact bit storage}
+For $n\ge u q^{2(tq)^2}$ take the largest $m$ with $u q^m\le n$. Thus $m\ge2(tq)^2$. In a binary basis each symbol holds $u$ bits. The $2q$ groups fit $2q\,u|A|\ge u q^{m+1}>n$ payload bits. Fill the slots in order and pad with zeros. Each server stores one $u q^m$-bit table. Send the same request for the selected point to all groups, using one uniform $um$-bit mask. A server sees a uniform $um\le\log n$ bit query regardless of group and position. Decode the selected group's symbol and take the requested bit. Each reply has at most $u n^{17/t}$ bits. Since $17/t<\varepsilon$, the polynomial factors in $m$ fit in the slack. Below the cutoff use replication, empty queries and full download.
+
+\hd{Scope}
+\nolinkurl{DEPIR.Single.bit_protocol} proves the large-length bit-probe result with a weaker dimension estimate. The algorithms and time analysis are written proofs.
+\end{document}

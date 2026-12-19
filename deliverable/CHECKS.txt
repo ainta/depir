@@ -1,0 +1,195 @@
+
+== test_depir.py ==
+Block (7, 2, 3, 2, 6, 0) dimension 13 verified monomial jets 936
+  exhaustive target-mask pairs and marginal checks 637
+Block (7, 2, 3, 2, 6, 1) dimension 23 verified monomial jets 1656
+  exhaustive target-mask pairs and marginal checks 1127
+Block (7, 2, 3, 2, 10, 1) dimension 32 verified monomial jets 3072
+  exhaustive target-mask pairs and marginal checks 1568
+Block (13, 2, 3, 2, 8, 1) dimension 30 verified monomial jets 8640
+Extra retrieval trials with a forced zero 64
+All checks passed.
+
+== test_encoding.py ==
+Interpolation cases and selected rows 112 3788
+Packed bit requests and full-message mask couplings 56 392
+All encoding and wrapper checks passed.
+
+== test_stages.py ==
+Dimension, probes per server and deletion counts 185 103 [576, 210]
+Retrievals, directly checked jets, nodes containing zero 108 1080 135
+All two-stage recovery checks passed.
+
+== test_flag.py ==
+  orders on first level=1, budget=6, letter counts=[11, 2, 3], dimension=165, probes=184, removed=495, retrievals=42, jets=630, naive truncation counterexample=True
+  orders on first level=2, budget=6, letter counts=[9, 4, 3], dimension=153, probes=91, removed=816, retrievals=42, jets=630, naive truncation counterexample=True
+  orders on first level=2, budget=10, letter counts=[9, 4, 3], dimension=223, probes=184, removed=495, retrievals=42, jets=630, naive truncation counterexample=True
+All ordered-basis checks passed.
+
+== test_product.py ==
+  d=1, r=2, h=1: 32 substitutions, maximum residual degree 1 (cap 1)
+  d=1, r=3, h=2: 128 substitutions, maximum residual degree 1 (cap 1)
+  d=2, r=4, h=2: 16384 substitutions, maximum residual degree 2 (cap 2)
+  d=3, r=4, h=2: 524288 substitutions, maximum residual degree 2 (cap 2)
+  Ordered composition: 4096 choices of old bits and pads, 2560 degree failures if right padding is omitted.
+  Two records: 1048576 retrievals, both 16-bit views uniform for all 16 selector strings.
+  Long-to-short switch: 4096 products, including repeated labels.
+Boolean product checks passed.
+
+== test_compression.py ==
+  First level=1, budget=6, probes=184, jets=18, incorrect with untruncated prices=8
+  First level=2, budget=6, probes=91, jets=18, incorrect with untruncated prices=14
+  First level=2, budget=10, probes=184, jets=18, incorrect with untruncated prices=9
+  First level=1, budget=10, probes=220, jets=18, incorrect with untruncated prices=8
+Checked 72 jets over F16 via 6840 evaluations in F256.
+Interpolation check passed.
+
+== test_minors.py ==
+All 31 small exhaustive minor checks passed.
+Dimension 16, probes 752/1024, requests 128, jets 256, untruncated mistakes 47.
+All alternating-block checks passed.
+
+== check_constant.py ==
+  Gaussian bound with mu=104553/125000, lambda=71343/250000: upper estimate 0.915679011439 < 0.915679012
+  Joint order test: 120 determinants over F_8, 120 nonzero, 76 with cancellations needed, 88 attaining the bound.
+All leading constant checks passed.
+
+== check_integral.py ==
+  Positive-series enclosure: 0.9156790114386956 < C < 0.9156790114386957
+
+== check_bounds.py ==
+q=15731, a=121, b=130, errors=3928, t=1/8, v=2/125, slack=1/100000
+  r=78666573/157300000, beta=39281573/157300000, Z=24917/12500, exponent 0.499872506292 < 0.499872507
+q=16384, a=127, b=129, errors=4096, t=1/8, v=2/127, slack=1/100000
+  r=273105461/546100000, beta=409616383/1638300000, Z=64515/32258, exponent 0.499471377406 < 0.499471378
+q=38201, a=191, b=200, errors=9544, t=1/8, v=2/195, slack=1/100000
+  r=9550941/19100000, beta=4772191/19100000, Z=12143/6084, exponent 0.489579700900 < 0.489579701
+q=65536, a=255, b=257, errors=16384, t=1/8, v=2/255, slack=1/100000
+  r=218464369/436900000, beta=327693107/1310700000, Z=260099/130050, exponent 0.484137219601 < 0.484137220
+q=1048576, a=1023, b=1025, errors=262144, t=1/8, v=2/1023, slack=1/100000
+  r=699065981/1398100000, beta=1048617943/4194300000, Z=4186115/2093058, exponent 0.462458619766 < 0.462458620
+q=1073741824, a=32767, b=32769, errors=268435456, t=1/8, v=2/32767, slack=1/100000
+  r=17896055013941/35791394100000, beta=26844619341823/107374182300000, Z=4294705155/2147352578, exponent 0.433342566840 < 0.433342567
+All exponent inequalities verified with rational bounds.
+
+== check_binary.py ==
+GF(2^4), modulus 0x13, N=15, bad=4, allowed=7, nonzero=7
+GF(2^14), modulus 0x402b, N=16383, bad=4096, allowed=255, nonzero=255
+GF(2^16), modulus 0x1002d, N=65535, bad=16384, allowed=511, nonzero=511
+Every Fourier coefficient and every one-coordinate exponent checked.
+
+== check_lifts.py ==
+d=4, N=210, p=211, E=1, caps=(0, 0), orders 0..6, 7 nonzero marked parts, 1470 exact multipliers
+d=4, N=210, p=211, E=1, caps=(2, 2), orders 0..6, 43 nonzero marked parts, 1470 exact multipliers
+  Protocol with 83 symbols, 162 of 210 positions per active node, three complete masked retrievals verified.
+d=3, N=105, p=211, E=2, caps=(2, 2), orders 0..6, 37 nonzero marked parts, 735 exact multipliers
+d=5, N=2310, p=2311, E=1, caps=(3, 2, 2), orders 0..4, 45 nonzero marked parts, 11550 exact multipliers
+d=5, N=2310, p=2, E=9, caps=(3, 2, 2), orders 0..9, 90 nonzero marked parts, 23100 exact multipliers
+All lifted identities and support checks passed.
+
+== check_curves.py ==
+Integer digit checks
+  u=12, b=6, h=4, A=3, integers=299, filtered=16
+  u=16, b=8, h=5, A=7, integers=2517, filtered=74
+  u=24, b=12, h=7, A=24, integers=190051, filtered=1132
+  u=32, b=8, h=4, A=7, integers=5489, filtered=318
+  u=48, b=12, h=5, A=48, integers=213053, filtered=11002
+Integer total 411409
+Explicit field stencils
+  q=256, Q=16, h=3, order=1, offsets=135, filtered=3, max degree=8
+  q=4096, Q=64, h=4, order=1, offsets=1071, filtered=5, max degree=16
+  q=4096, Q=64, h=4, order=2, offsets=2079, filtered=5, max degree=32
+  q=65536, Q=256, h=4, order=1, offsets=4335, filtered=5, max degree=16
+  q=65536, Q=256, h=4, order=2, offsets=8415, filtered=5, max degree=32
+  q=65536, Q=256, h=4, order=3, offsets=12495, filtered=6, max degree=48
+  q=65536, Q=256, h=4, order=4, offsets=16575, filtered=5, max degree=64
+Verified moments 3423
+All curve checks passed.
+
+== check_additive.py ==
+q=64, modulus=0x43, ranks=[16, 10, 6]
+  64 servers, limiting exponent 0.632332832024 < 0.632333
+q=256, modulus=0x11d, ranks=[64, 42, 28, 14]
+  256 servers, limiting exponent 0.565461715772 < 0.565462
+q=1024, modulus=0x409, ranks=[256, 170, 114, 72, 42]
+  1024 servers, limiting exponent 0.517237937988 < 0.517238
+q=4096, modulus=0x1053, ranks=[1024, 682, 460, 308, 204, 102]
+  3870 servers, limiting exponent 0.499999323990 < 0.4999994
+  3900 servers, limiting exponent 0.497370313815 < 0.497371
+  4000 servers, limiting exponent 0.488813494143 < 0.488814
+  4096 servers, limiting exponent 0.480885781218 < 0.480886
+q=16384, modulus=0x402b, ranks=[4096, 2730, 1842, 1246, 840, 532, 306]
+  16384 servers, limiting exponent 0.452501212894 < 0.452502
+q=65536, modulus=0x1002d, ranks=[16384, 10922, 7372, 5000, 3408, 2296]
+  65536 servers, limiting exponent 0.430462339104 < 0.430463
+All additive certificates passed.
+
+== check_tradeoff.py ==
+15 servers, geometric ratio 13/16, space 1.1491724844 < 1.149173, work 0.4977784064 < 0.497779
+63 servers, geometric ratio 31/32, space 1.0389666852 < 1.038967, work 0.4849658141 < 0.484966
+255 servers, geometric ratio 255/256, space 1.0074135069 < 1.007414, work 0.4937181796 < 0.493719
+255 servers, geometric ratio 127/128, space 1.0283130793 < 1.028314, work 0.4293284519 < 0.429329
+1023 servers, geometric ratio 4095/4096, space 1.0003753477 < 1.000376, work 0.4999329082 < 0.499933
+1023 servers, geometric ratio 1023/1024, space 1.0059050750 < 1.005906, work 0.4498463090 < 0.449847
+1023 servers, geometric ratio 511/512, space 1.0224003679 < 1.022401, work 0.3891266772 < 0.389127
+All tilted inequalities verified with rational arithmetic.
+
+== rank_blocks.cpp ==
+
+== check_projective.py ==
+Projective case 4096 0x1053
+  level=0, offsets=45, rank=1360
+  level=1, offsets=75, rank=1008
+  level=2, offsets=135, rank=722
+  level=3, offsets=255, rank=320
+  3579 servers, limiting exponent 0.499986945193 < 0.499987
+  3600 servers, limiting exponent 0.498048122455 < 0.498049
+  3700 servers, limiting exponent 0.489073899078 < 0.489074
+  3800 servers, limiting exponent 0.480506171486 < 0.480507
+  3870 servers, limiting exponent 0.474736726206 < 0.474737
+  3900 servers, limiting exponent 0.472317838294 < 0.472318
+  4000 servers, limiting exponent 0.464482847974 < 0.464483
+  4096 servers, limiting exponent 0.457271782575 < 0.457272
+Projective case 32768 0x8003
+  level=0, offsets=93, rank=10912
+  level=1, offsets=155, rank=8160
+  level=2, offsets=279, rank=6088
+  level=3, offsets=527, rank=4384
+  level=4, offsets=1023, rank=1536
+  32768 servers, limiting exponent 0.411832915470 < 0.411833
+Projective case 262144 0x40027
+  level=0, offsets=189, rank=87360
+  level=1, offsets=315, rank=65472
+  level=2, offsets=567, rank=49390
+  level=3, offsets=1071, rank=37126
+  level=4, offsets=2079, rank=26590
+  level=5, offsets=4095, rank=7168
+  262144 servers, limiting exponent 0.380660842113 < 0.380661
+All projective certificates passed.
+
+== rank_expanded.cpp ==
+
+== check_minors.py ==
+Appendix B directions, ranks [45, 75, 135, 255] [1360, 1008, 720, 320]
+  Prices (6, 13, 18, 52) pivot degrees and counts [(1, 18), (6, 264), (8, 6), (13, 264), (18, 392), (52, 320)]
+  Expanded dimension 212992, rank 28778
+  3557 servers, max degree 28778, limiting exponent 0.499927668307 < 0.499928
+  Prices (4, 10, 14, 45) pivot degrees and counts [(4, 264), (6, 6), (10, 264), (14, 392), (45, 320)]
+  Expanded dimension 184320, rank 23620
+  4096 servers, max degree 23620, limiting exponent 0.455432745568 < 0.455433
+All minor degree certificates passed.
+
+== verify_matrix.cpp ==
+2 directions, matrix rank 1024
+3 directions, matrix rank 682
+5 directions, matrix rank 460
+9 directions, matrix rank 308
+17 directions, matrix rank 204
+33 directions, matrix rank 102
+3 projective directions, matrix rank 1360
+5 projective directions, matrix rank 1008
+9 projective directions, matrix rank 722
+17 projective directions, matrix rank 320
+All ten full-size point-basis ranks verified.
+
+All requested checks passed.
